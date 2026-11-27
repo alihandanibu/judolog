@@ -1,23 +1,17 @@
-import { Link, Stack } from 'expo-router';
+import { Stack } from 'expo-router';
 import { View } from 'react-native';
-import { useTheme } from '@/hooks/use-theme';
+import HeaderLink from '@/components/HeaderLink';
+import { useHeaderOptions } from '@/hooks/use-header-options';
 
 export default function TrainingsLayout() {
-  const theme = useTheme();
-  const options = {
-    headerStyle: { backgroundColor: theme.background },
-    headerTintColor: theme.text,
-    headerShadowVisible: false,
-    headerTransparent: false,
-    contentStyle: { backgroundColor: theme.background },
-  };
+  const options = useHeaderOptions();
   return (
     <Stack screenOptions={options}>
       <Stack.Screen name="index" options={{
         title: 'JudoLog',
         headerRight: () => (
           <View style={{ flexDirection: 'row', gap: 4 }}>
-            <Link href="/about" style={{ color: theme.primary, fontSize: 16, padding: 12 }}>About</Link>
+            <HeaderLink label="About" href="/about" />
           </View>
         ),
       }} />

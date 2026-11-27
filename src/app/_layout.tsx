@@ -14,18 +14,11 @@
  * Parenthesized route groups do not add public URL segments.
  */
 import { Stack } from 'expo-router';
-import { useTheme } from '@/hooks/use-theme';
+import { useHeaderOptions } from '@/hooks/use-header-options';
 
 
 export default function RootLayout() {
-  const theme = useTheme();
-  const options = {
-    headerStyle: { backgroundColor: theme.background },
-    headerTintColor: theme.text,
-    headerShadowVisible: false,
-    headerTransparent: false,
-    contentStyle: { backgroundColor: theme.background },
-  };
+  const options = useHeaderOptions();
   return (
     <>
       <Stack screenOptions={options}>
