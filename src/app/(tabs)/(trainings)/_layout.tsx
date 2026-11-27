@@ -14,6 +14,7 @@ export default function TrainingsLayout() {
         headerRight: () => (
           <View style={{ flexDirection: 'row', gap: 4 }}>
             <HeaderLink label="About" href="/about" />
+            <HeaderLink label="Guide" href="/training-guide" />
             <HeaderLink label="Add" href="/new-training" />
           </View>
         ),

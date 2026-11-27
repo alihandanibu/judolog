@@ -9,6 +9,7 @@
  *       index          /stats             Training statistics
  *   about              /about             Covers tabs
  *   new-training       /new-training      Modal over tabs
+ *   training-guide     /training-guide    Form sheet over tabs
  *   +not-found                            Unknown addresses
  * Each tab has its own Stack and navigation history.
  * Parenthesized route groups do not add public URL segments.
@@ -27,7 +28,10 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="about" options={{ title: 'About JudoLog' }} />
         <Stack.Screen name="new-training" options={{ title: 'New training', presentation: 'modal' }} />
-
+        <Stack.Screen name="training-guide" options={{
+          title: 'Training guide', presentation: 'formSheet',
+          sheetAllowedDetents: [0.5, 1], sheetGrabberVisible: true,
+        }} />
       </Stack>
     </TrainingsProvider>
   );
