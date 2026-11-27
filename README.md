@@ -1,64 +1,82 @@
 # JudoLog
 
-JudoLog is a mobile training journal for judoka. Its home screen shows the date, duration and techniques for each session, alongside a count of all sessions and total training time. The current course build includes five sample sessions so the journal can be explored as soon as it opens.
+A judo training journal built with Expo, React Native, TypeScript and Expo Router.
 
-**Ali Handan** · IT 3003 Cross-Platform Development · International Burch University · 2026/2027
+## Features
 
-## Course milestones
+- Responsive training list with duration filters and date/duration sorting.
+- Training details with photos, techniques, notes and related sessions.
+- Native Trainings and Stats tabs, each with its own navigation Stack.
+- Statistics for session count, total minutes, average duration and unique techniques.
+- A session-count badge on the Trainings tab.
+- An Add modal with Cancel and Done actions.
+- A training guide presented as a form sheet with half-height and full-height detents.
+- Light and dark themes, typed links and direct-entry navigation.
+- Loading, retry, refresh, empty and not-found states.
 
-| Week | Project work |
-| --- | --- |
-| 3 · Project proposal | Defined the training session model and sketched the planned screens for signing in, browsing the journal, viewing a session and recording a new one. |
-| 4 · Expo setup and training data | Set up the Expo Router project and added a TypeScript model, five sample sessions and reusable components for session cards and details. [Project setup](https://github.com/alihandanibu/judolog/commit/fa70198) |
-| 5 · Training journal layout | Organized the journal around a session count, total training time and reusable cards. Added judo photos with credits. [Journal screen](https://github.com/alihandanibu/judolog/commit/9cc0d87) · [Photo credits](IMAGE_CREDITS.md) |
-| 6 · Main list screen | Moved the journal to a responsive FlatList. Added loading, empty and error states, retry, pull-to-refresh, duration filters, sorting and a confirmation dialog for long-press deletion. [Lab 6 commits](https://github.com/alihandanibu/judolog/compare/e164fa2...7bb3f48) |
+## Getting started
 
-## Run locally
-
-From the project folder, with Node.js and npm installed:
+Install Node.js and the project dependencies:
 
 ```sh
-npm install
+npm ci
+```
+
+Start the development server:
+
+```sh
 npx expo start
 ```
 
-Scan the QR code with an Expo Go version compatible with **Expo SDK 58**, or press **w** in the Expo terminal to open the browser preview. Use the phone to try pull-to-refresh and the native delete dialog.
+Press `a` to open an Android emulator, `i` for the iOS simulator on macOS, or `w` for the web preview. Expo Go can also open the project on a compatible device.
 
-## Try the journal
+## Checks
 
-- Switch between **All**, **Under 60 min**, **60–89 min** and **90+ min** to filter by session length. **Under 60 min** shows the empty state with the sample data.
-- Choose **Newest**, **Longest** or **Original** to change the order. The summary always reflects the full journal.
-- Hold a card and confirm **Delete** to remove the session from the current list. Refreshing or reopening the app reloads the original sample sessions.
-- Resize the browser to see the list switch from one column to two at 600 and to three at 900.
+```sh
+npx tsc --noEmit
+npm run lint
+```
+
+Keep Expo running while working on routes so it regenerates the route types. Restart it after moving route files if TypeScript reports outdated paths.
+
+The latest automated web check covered 12 navigation and rendering scenarios. Web screenshots do not verify native gestures. Native tab reselection, Android Back, iOS swipe-to-dismiss and form-sheet detents still require checks on an emulator or device.
+
+## Routes
+
+| Address | Screen |
+| --- | --- |
+| `/` | Trainings |
+| `/training/4` | Training details |
+| `/training/4?from=60to89` | Details with the originating filter shown |
+| `/stats` | Training statistics |
+| `/about` | About JudoLog |
+| `/new-training` | Add modal |
+| `/training-guide` | Training guide form sheet |
+
+Route groups `(tabs)` and `(trainings)` organise navigators without changing these addresses. Each tab keeps its own Stack. Initial routes place the training list beneath directly opened details and the tabs beneath a directly opened modal.
+
+## Data
+
+Sessions come from local mock data through a simulated asynchronous API. The list, statistics and badge share journal state. Deletion affects the current session; refreshing or restarting reloads the sample data. The `from` query parameter shows where a training was opened and does not set the list's filter.
+
+The Add modal currently contains an introduction and close actions. Creating and saving a training through a form is not implemented yet.
 
 ## Project structure
 
-| Path | Role |
+- `src/app` — routes and navigator layouts.
+- `src/components` — cards, details, links and state displays.
+- `src/screens` — the training list screen.
+- `src/hooks` — theme, shared headers and journal state.
+- `src/data` — sample sessions and API functions.
+- `src/utils` — formatting helpers.
+
+## Screenshots
+
+Web previews of both tabs:
+
+| Trainings | Stats |
 | --- | --- |
-| [src/app](src/app) | Expo Router entry route and navigation layout |
-| [TrainingsScreen.tsx](src/screens/TrainingsScreen.tsx) | Main journal screen, summary, list states and interactions |
-| [src/components](src/components) | Session cards, the session details component, filter chips and empty state |
-| [src/data](src/data) | Sample training sessions and the simulated API |
-| [src/types.ts](src/types.ts) | TypeScript training session model |
+| ![Trainings, light theme](docs/screenshots/trainings-web-light.png) | ![Stats, light theme](docs/screenshots/stats-web-light.png) |
+| ![Trainings, dark theme](docs/screenshots/trainings-web-dark.png) | ![Stats, dark theme](docs/screenshots/stats-web-dark.png) |
 
-## Planned work
-
-A dedicated session details route, forms for adding and editing sessions, a progress tab, local storage, photo capture and selection, Supabase authentication and storage, and an Android build through EAS.
-
-See [IMAGE_CREDITS.md](IMAGE_CREDITS.md) for the judo photo sources and licenses.
-
-## Week 7: list-to-detail navigation
-
-- Open training details by pressing a session card.
-- Read the session ID from the dynamic `/training/[id]` route.
-- Display the photo, date, duration, techniques and notes.
-- Show the training name in the details header.
-- Display a fallback message when notes are missing.
-- Share date formatting between cards and details.
-- Use themed Stack headers and an About link.
-- Handle unknown training IDs and unmatched addresses.
-- Return safely to the list from directly opened details.
-- Check navigation destinations using generated route types.
-
-Browser navigation and code checks have been exercised during development.
-Native gestures and device-specific behaviour still require phone testing.
+Training photos use remote image URLs and require an internet connection.
