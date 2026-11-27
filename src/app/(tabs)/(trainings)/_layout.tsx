@@ -3,6 +3,8 @@ import { View } from 'react-native';
 import HeaderLink from '@/components/HeaderLink';
 import { useHeaderOptions } from '@/hooks/use-header-options';
 
+export const unstable_settings = { initialRouteName: 'index' };
+
 export default function TrainingsLayout() {
   const options = useHeaderOptions();
   return (

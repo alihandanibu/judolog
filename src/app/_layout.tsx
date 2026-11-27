@@ -17,6 +17,7 @@ import { Stack } from 'expo-router';
 import { useHeaderOptions } from '@/hooks/use-header-options';
 import { TrainingsProvider } from '@/hooks/use-trainings';
 
+export const unstable_settings = { initialRouteName: '(tabs)' };
 
 export default function RootLayout() {
   const options = useHeaderOptions();
