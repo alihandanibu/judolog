@@ -19,3 +19,13 @@ export async function fetchTrainings(
 export function getTraining(id: string): TrainingSession | undefined {
   return trainings.find((training) => training.id === id);
 }
+
+export function getRelatedTrainings(
+  selected: TrainingSession,
+): TrainingSession[] {
+  return trainings.filter(
+    (training) =>
+      training.id !== selected.id &&
+      training.durationMinutes === selected.durationMinutes,
+  );
+}

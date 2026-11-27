@@ -1,5 +1,6 @@
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { router } from 'expo-router';
+import { Link, router } from 'expo-router';
+import { getRelatedTrainings } from '@/data/api';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme, type Theme } from '@/hooks/use-theme';
 import type { TrainingSession } from '@/types';
@@ -13,10 +14,11 @@ export default function TrainingDetails({ training }: TrainingDetailsProps) {
   const theme = useTheme();
   const styles = createStyles(theme);
   const insets = useSafeAreaInsets();
+  const relatedTrainings = getRelatedTrainings(training);
 
   function goBack() {
     if (router.canGoBack()) {
-      router.back();
+      router.dismissTo('/');
     } else {
       router.replace('/');
     }
@@ -65,6 +67,34 @@ export default function TrainingDetails({ training }: TrainingDetailsProps) {
       <Text style={styles.body}>
         {training.notes?.trim() || 'No notes for this training.'}
       </Text>
+      <View style={{ gap: 8 }}>
+        <Text style={styles.sectionTitle}>Same-duration sessions</Text>
+
+        {relatedTrainings.length > 0 ? (
+          relatedTrainings.map((session) => (
+            <Link
+              key={session.id}
+              push
+              href={{
+                pathname: '/training/[id]',
+                params: { id: session.id },
+              }}
+              style={{
+                color: theme.primary,
+                fontSize: 16,
+                paddingVertical: 12,
+              }}
+            >
+              {session.title}
+            </Link>
+          ))
+        ) : (
+          <Text style={styles.body}>
+            No other sessions with the same duration.
+          </Text>
+        )}
+      </View>
+
       <Pressable
         accessibilityRole="button"
         onPress={goBack}
