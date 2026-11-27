@@ -1,16 +1,46 @@
-import { Stack } from 'expo-router';
+import { Link, Stack } from 'expo-router';
+import { useTheme } from '@/hooks/use-theme';
 
 export default function RootLayout() {
+  const theme = useTheme();
+
   return (
-    <Stack>
+    <Stack
+      screenOptions={{
+        headerStyle: {
+          backgroundColor: theme.background,
+        },
+        headerTintColor: theme.text,
+        headerShadowVisible: false,
+        headerTransparent: false,
+        contentStyle: {
+          backgroundColor: theme.background,
+        },
+      }}
+    >
       <Stack.Screen
         name="index"
         options={{
           title: 'JudoLog',
-          headerTransparent: false,
-          headerStyle: { backgroundColor: '#F8FAFC' },
-          headerTintColor: '#14213D',
-          headerUserInterfaceStyle: 'light',
+          headerRight: () => (
+            <Link
+              href="/about"
+              style={{
+                color: theme.primary,
+                fontSize: 16,
+                padding: 8,
+              }}
+            >
+              About
+            </Link>
+          ),
+        }}
+      />
+
+      <Stack.Screen
+        name="about"
+        options={{
+          title: 'About JudoLog',
         }}
       />
     </Stack>

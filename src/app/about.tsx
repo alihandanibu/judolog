@@ -1,7 +1,10 @@
 import { router, Stack } from 'expo-router';
+import { useTheme, type Theme } from '@/hooks/use-theme';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 export default function AboutScreen() {
+  const theme = useTheme();
+  const styles = createStyles(theme);
   function goBack() {
     if (router.canGoBack()) {
       router.back();
@@ -14,7 +17,7 @@ export default function AboutScreen() {
     <>
       <Stack.Screen
         options={{
-          title: 'About JudoLog',
+
           headerLeft: () => (
             <Pressable
               onPress={goBack}
@@ -40,26 +43,27 @@ export default function AboutScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: Theme) => StyleSheet.create({
   container: {
     flex: 1,
     padding: 24,
     gap: 16,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: theme.background,
   },
   title: {
     fontSize: 26,
     fontWeight: '700',
-    color: '#14213D',
+    color: theme.text,
   },
   description: {
     fontSize: 16,
     lineHeight: 24,
-    color: '#475569',
+    color: theme.muted,
   },
   back: {
     fontSize: 28,
-    color: '#14213D',
+    color: theme.text,
     paddingHorizontal: 8,
   },
 });
+
