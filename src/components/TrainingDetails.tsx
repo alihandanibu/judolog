@@ -1,4 +1,5 @@
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme, type Theme } from '@/hooks/use-theme';
 import type { TrainingSession } from '@/types';
@@ -12,6 +13,14 @@ export default function TrainingDetails({ training }: TrainingDetailsProps) {
   const theme = useTheme();
   const styles = createStyles(theme);
   const insets = useSafeAreaInsets();
+
+  function goBack() {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/');
+    }
+  }
 
   const values = [
     { label: 'Duration', value: `${training.durationMinutes} min` },
@@ -56,6 +65,20 @@ export default function TrainingDetails({ training }: TrainingDetailsProps) {
       <Text style={styles.body}>
         {training.notes?.trim() || 'No notes for this training.'}
       </Text>
+      <Pressable
+        accessibilityRole="button"
+        onPress={goBack}
+        style={{
+          backgroundColor: theme.primary,
+          padding: 16,
+          borderRadius: 12,
+          alignItems: 'center',
+        }}
+      >
+        <Text style={{ color: theme.background, fontWeight: '700', fontSize: 16 }}>
+          Back to the list
+        </Text>
+      </Pressable>
     </ScrollView>
   );
 }
