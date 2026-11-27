@@ -46,3 +46,19 @@ Scan the QR code with an Expo Go version compatible with **Expo SDK 58**, or pre
 A dedicated session details route, forms for adding and editing sessions, a progress tab, local storage, photo capture and selection, Supabase authentication and storage, and an Android build through EAS.
 
 See [IMAGE_CREDITS.md](IMAGE_CREDITS.md) for the judo photo sources and licenses.
+
+## Week 7: list-to-detail navigation
+
+- Open training details by pressing a session card.
+- Read the session ID from the dynamic `/training/[id]` route.
+- Display the photo, date, duration, techniques and notes.
+- Show the training name in the details header.
+- Display a fallback message when notes are missing.
+- Share date formatting between cards and details.
+- Use themed Stack headers and an About link.
+- Handle unknown training IDs and unmatched addresses.
+- Return safely to the list from directly opened details.
+- Check navigation destinations using generated route types.
+
+Browser navigation and code checks have been exercised during development.
+Native gestures and device-specific behaviour still require phone testing.
