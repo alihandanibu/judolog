@@ -1,10 +1,8 @@
-import { useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import {
-  ActivityIndicator,
   Alert,
   FlatList,
-  Pressable,
   StyleSheet,
   Text,
   useWindowDimensions,
@@ -14,13 +12,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import EmptyState from '@/components/EmptyState';
 import FilterChip from '@/components/FilterChip';
 import TrainingCard from '@/components/TrainingCard';
-import { fetchTrainings } from '@/data/api';
+import JournalState from '@/components/JournalState';
+import { useTrainings } from '@/hooks/use-trainings';
 import type { TrainingSession } from '@/types';
+import { useTheme, type Theme } from '@/hooks/use-theme';
 
 const SCREEN_PADDING = 16;
 const CARD_GAP = 12;
 
-type LoadStatus = 'loading' | 'error' | 'ready';
 type DurationFilter = 'all' | 'under60' | '60to89' | '90plus';
 type SortOrder = 'original' | 'newest' | 'longest';
 
@@ -52,66 +51,16 @@ function matchesDuration(duration: number, filter: DurationFilter) {
 
 export default function TrainingsScreen() {
   const router = useRouter();
+  const theme = useTheme();
+  const styles = createStyles(theme);
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const columns = width >= 900 ? 3 : width >= 600 ? 2 : 1;
   const cardWidth = (width - 2 * SCREEN_PADDING - (columns - 1) * CARD_GAP) / columns;
 
-  const [trainings, setTrainings] = useState<TrainingSession[]>([]);
-  const [status, setStatus] = useState<LoadStatus>('loading');
-  const [errorMessage, setErrorMessage] = useState('');
-  const [attempt, setAttempt] = useState(0);
-  const [refreshing, setRefreshing] = useState(false);
-  const [refreshError, setRefreshError] = useState('');
+  const { trainings, status, refreshing, refreshError, refresh, deleteTraining } = useTrainings();
   const [filter, setFilter] = useState<DurationFilter>('all');
   const [sortOrder, setSortOrder] = useState<SortOrder>('original');
-
-  useEffect(() => {
-    let ignore = false;
-
-    async function loadTrainings() {
-      try {
-        const sessions = await fetchTrainings();
-
-        if (!ignore) {
-          setTrainings(sessions);
-          setStatus('ready');
-        }
-      } catch (error) {
-        if (!ignore) {
-          setErrorMessage(error instanceof Error ? error.message : 'Could not load trainings');
-          setStatus('error');
-        }
-      }
-    }
-
-    void loadTrainings();
-
-    return () => {
-      ignore = true;
-    };
-  }, [attempt]);
-
-  function retry() {
-    setStatus('loading');
-    setAttempt((previousAttempt) => previousAttempt + 1);
-  }
-
-  async function refresh() {
-    if (refreshing) return;
-
-    setRefreshing(true);
-    setRefreshError('');
-
-    try {
-      const sessions = await fetchTrainings();
-      setTrainings(sessions);
-    } catch {
-      setRefreshError('Could not refresh trainings. Pull down to try again.');
-    } finally {
-      setRefreshing(false);
-    }
-  }
 
   function confirmDelete(training: TrainingSession) {
     Alert.alert('Delete training?', `"${training.title}" will be removed.`, [
@@ -119,9 +68,7 @@ export default function TrainingsScreen() {
       {
         text: 'Delete',
         style: 'destructive',
-        onPress: () => setTrainings(
-          (sessions) => sessions.filter((session) => session.id !== training.id),
-        ),
+        onPress: () => deleteTraining(training.id),
       },
     ]);
   }
@@ -148,25 +95,7 @@ export default function TrainingsScreen() {
 
   const selectedFilterLabel = durationFilters.find((option) => option.value === filter)?.label;
 
-  if (status === 'loading') {
-    return (
-      <View style={[styles.screen, styles.center]}>
-        <ActivityIndicator color="#1D4ED8" size="large" accessibilityLabel="Loading trainings" />
-        <Text style={styles.summary}>Loading trainings…</Text>
-      </View>
-    );
-  }
-
-  if (status === 'error') {
-    return (
-      <View style={[styles.screen, styles.center]}>
-        <Text accessibilityRole="alert" style={styles.summary}>{errorMessage}</Text>
-        <Pressable accessibilityRole="button" onPress={retry} style={styles.retryButton}>
-          <Text style={styles.retryText}>Try again</Text>
-        </Pressable>
-      </View>
-    );
-  }
+  if (status !== 'ready') return <JournalState />;
 
   return (
     <FlatList
@@ -174,7 +103,7 @@ export default function TrainingsScreen() {
       numColumns={columns}
       columnWrapperStyle={columns > 1 ? styles.row : undefined}
       style={styles.screen}
-      contentInsetAdjustmentBehavior="never"
+      contentInsetAdjustmentBehavior="automatic"
       data={displayedTrainings}
       refreshing={refreshing}
       onRefresh={refresh}
@@ -182,7 +111,10 @@ export default function TrainingsScreen() {
       renderItem={({ item }) => (
         <TrainingCard
           training={item}
-          onPress={() => router.push({ pathname: '/training/[id]', params: { id: item.id, ...(filter !== 'all' ? { from: filter } : {}) } })}
+          onPress={() => router.push({
+            pathname: '/training/[id]',
+            params: { id: item.id, ...(filter !== 'all' ? { from: filter } : {}) },
+          })}
           style={{ width: cardWidth }}
           onLongPress={() => confirmDelete(item)}
         />
@@ -234,10 +166,10 @@ export default function TrainingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: Theme) => StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: theme.background,
   },
   center: {
     alignItems: 'center',
@@ -249,10 +181,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderRadius: 8,
-    backgroundColor: '#1D4ED8',
+    backgroundColor: theme.primary,
   },
   retryText: {
-    color: '#FFFFFF',
+    color: theme.onPrimary,
     fontWeight: '700',
   },
   content: {
@@ -268,10 +200,10 @@ const styles = StyleSheet.create({
   heading: {
     fontSize: 24,
     fontWeight: '700',
-    color: '#14213D',
+    color: theme.text,
   },
   summary: {
-    color: '#475569',
+    color: theme.muted,
   },
   chips: {
     flexDirection: 'row',
@@ -279,7 +211,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   refreshError: {
-    color: '#9F1239',
+    color: theme.danger,
   },
   row: {
     gap: CARD_GAP,

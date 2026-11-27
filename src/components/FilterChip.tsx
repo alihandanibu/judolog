@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
+import { useTheme } from '@/hooks/use-theme';
 
 type FilterChipProps = {
   label: string;
@@ -7,6 +8,7 @@ type FilterChipProps = {
 };
 
 export default function FilterChip({ label, selected, onPress }: FilterChipProps) {
+  const theme = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
@@ -14,11 +16,11 @@ export default function FilterChip({ label, selected, onPress }: FilterChipProps
       onPress={onPress}
       style={({ pressed }) => [
         styles.chip,
-        selected && styles.selectedChip,
+        { backgroundColor: selected ? theme.primary : theme.surface },
         pressed && styles.pressed,
       ]}
     >
-      <Text style={[styles.label, selected && styles.selectedLabel]}>{label}</Text>
+      <Text style={[styles.label, { color: selected ? theme.onPrimary : theme.text }]}>{label}</Text>
     </Pressable>
   );
 }

@@ -15,18 +15,19 @@
  */
 import { Stack } from 'expo-router';
 import { useHeaderOptions } from '@/hooks/use-header-options';
+import { TrainingsProvider } from '@/hooks/use-trainings';
 
 
 export default function RootLayout() {
   const options = useHeaderOptions();
   return (
-    <>
+    <TrainingsProvider>
       <Stack screenOptions={options}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="about" options={{ title: 'About JudoLog' }} />
 
 
       </Stack>
-    </>
+    </TrainingsProvider>
   );
 }

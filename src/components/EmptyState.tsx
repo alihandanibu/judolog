@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 import type { LayoutChangeEvent, StyleProp, ViewStyle } from 'react-native';
+import { useTheme } from '@/hooks/use-theme';
 
 type EmptyStateProps = {
   title: string;
@@ -9,10 +10,11 @@ type EmptyStateProps = {
 };
 
 export default function EmptyState({ title, message, onLayout, style }: EmptyStateProps) {
+  const theme = useTheme();
   return (
     <View onLayout={onLayout} style={[styles.box, style]}>
-      <Text style={styles.title}>{title}</Text>
-      <Text style={styles.message}>{message}</Text>
+      <Text style={[styles.title, { color: theme.text }]}>{title}</Text>
+      <Text style={[styles.message, { color: theme.muted }]}>{message}</Text>
     </View>
   );
 }

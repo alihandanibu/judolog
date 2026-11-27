@@ -1,15 +1,83 @@
-import { ScrollView, Text } from 'react-native';
-import { trainings } from '@/data/trainings';
+import { Link } from 'expo-router';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import EmptyState from '@/components/EmptyState';
+import JournalState from '@/components/JournalState';
+import { useTrainings } from '@/hooks/use-trainings';
 import { useTheme } from '@/hooks/use-theme';
 
-export default function StatsScreen() {
+export default function StatsRoute() {
   const theme = useTheme();
-  const minutes = trainings.reduce((total, session) => total + session.durationMinutes, 0);
+  const { trainings, status } = useTrainings();
+
+  if (status !== 'ready') return <JournalState />;
+
+  const totalMinutes = trainings.reduce((total, training) => total + training.durationMinutes, 0);
+  const longest = trainings.reduce<(typeof trainings)[number] | undefined>(
+    (best, training) => !best || training.durationMinutes > best.durationMinutes ? training : best,
+    undefined,
+  );
+  const techniqueCount = new Set(trainings.flatMap((training) => training.techniques)).size;
+  const average = trainings.length ? Math.round(totalMinutes / trainings.length) : 0;
+  const metrics = [
+    { label: 'Sessions', value: String(trainings.length) },
+    { label: 'Total minutes', value: String(totalMinutes) },
+    { label: 'Average minutes', value: String(average) },
+    { label: 'Techniques practiced', value: String(techniqueCount) },
+  ];
+
   return (
-    <ScrollView style={{ backgroundColor: theme.background }} contentContainerStyle={{ padding: 24, gap: 16 }}>
-      <Text style={{ color: theme.text, fontSize: 28, fontWeight: '700' }}>Training statistics</Text>
-      <Text style={{ color: theme.muted }}>{trainings.length} sessions</Text>
-      <Text style={{ color: theme.muted }}>{minutes} minutes on the mat</Text>
+    <ScrollView
+      style={{ backgroundColor: theme.background }}
+      contentInsetAdjustmentBehavior="automatic"
+      contentContainerStyle={styles.content}
+    >
+      <Text style={[styles.eyebrow, { color: theme.primary }]}>TIME ON THE MAT</Text>
+      <Text accessibilityRole="header" style={[styles.title, { color: theme.text }]}>
+        Every session adds up.
+      </Text>
+      <Text style={[styles.body, { color: theme.muted }]}>
+        Your journal, in numbers. Keep showing up and building your judo.
+      </Text>
+      <View style={styles.metrics}>
+        {metrics.map(({ label, value }) => (
+          <View key={label} style={[styles.metric, { backgroundColor: theme.card, borderColor: theme.border }]}>
+            <Text style={[styles.value, { color: theme.text }]}>{value}</Text>
+            <Text style={[styles.label, { color: theme.muted }]}>{label}</Text>
+          </View>
+        ))}
+      </View>
+      {longest ? (
+        <View style={[styles.highlight, { backgroundColor: theme.surface }]}>
+          <Text style={[styles.eyebrow, { color: theme.primary }]}>LONGEST SESSION</Text>
+          <Text style={[styles.sessionTitle, { color: theme.text }]}>{longest.title}</Text>
+          <Text style={[styles.body, { color: theme.muted }]}>
+            {longest.durationMinutes} minutes · {longest.date}
+          </Text>
+          <Link
+            href={{ pathname: '/training/[id]', params: { id: longest.id } }}
+            withAnchor
+            style={[styles.link, { color: theme.primary }]}
+          >
+            Open training
+          </Link>
+        </View>
+      ) : (
+        <EmptyState title="Your progress starts here" message="Your training statistics will appear after your first session." />
+      )}
     </ScrollView>
   );
 }
+
+const styles = StyleSheet.create({
+  content: { padding: 20, gap: 16, width: '100%', maxWidth: 900, alignSelf: 'center', paddingBottom: 40 },
+  eyebrow: { fontSize: 12, fontWeight: '700', letterSpacing: 1.5 },
+  title: { fontSize: 30, lineHeight: 38, fontWeight: '800' },
+  body: { fontSize: 16, lineHeight: 24 },
+  metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginVertical: 8 },
+  metric: { flexGrow: 1, flexBasis: '44%', padding: 20, borderWidth: 1, borderRadius: 16, gap: 8 },
+  value: { fontSize: 36, fontWeight: '800' },
+  label: { fontSize: 14 },
+  highlight: { padding: 20, borderRadius: 16, gap: 12 },
+  sessionTitle: { fontSize: 22, fontWeight: '700' },
+  link: { paddingVertical: 8, fontSize: 16, fontWeight: '700', alignSelf: 'flex-start' },
+});
