@@ -15,3 +15,7 @@ export async function fetchTrainings(
 
   return [...trainings];
 }
+
+export function getTraining(id: string): TrainingSession | undefined {
+  return trainings.find((training) => training.id === id);
+}
