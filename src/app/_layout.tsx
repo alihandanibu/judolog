@@ -25,7 +25,7 @@ export default function RootLayout() {
       <Stack screenOptions={options}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="about" options={{ title: 'About JudoLog' }} />
-
+        <Stack.Screen name="new-training" options={{ title: 'New training', presentation: 'modal' }} />
 
       </Stack>
     </TrainingsProvider>
