@@ -43,6 +43,7 @@ export default function RootLayout() {
           title: 'About JudoLog',
         }}
       />
+      <Stack.Screen name="training/[id]" options={{ title: '' }} />
     </Stack>
   );
 }

@@ -288,4 +288,3 @@ const styles = StyleSheet.create({
     height: CARD_GAP,
   },
 });
-
