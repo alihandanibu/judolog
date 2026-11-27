@@ -5,18 +5,19 @@ import type { TrainingSession } from '@/types';
 type TrainingCardProps = {
   training: TrainingSession;
   style?: StyleProp<ViewStyle>;
+  onPress?: () => void;
   onLongPress?: () => void;
 };
 
-export default function TrainingCard({ training, style, onLongPress }: TrainingCardProps) {
+export default function TrainingCard({ training, style, onPress, onLongPress }: TrainingCardProps) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${training.title}, ${training.date}, ${training.durationMinutes} minutes. Techniques: ${training.techniques.join(", ")}.`}
-      accessibilityHint={onLongPress ? 'Long press to delete' : undefined}
+      accessibilityHint={onLongPress ? 'Open training details. Long press to delete.' : 'Open training details'}
       onLongPress={onLongPress}
       android_ripple={{ color: '#CBD5E1' }}
-      onPress={() => console.log('Open', training.id)}
+      onPress={onPress}
       style={({ pressed }) => [styles.card, style, pressed && styles.pressed]}
     >
       <Image
@@ -70,3 +71,4 @@ const styles = StyleSheet.create({
     color: '#334155',
   },
 });
+

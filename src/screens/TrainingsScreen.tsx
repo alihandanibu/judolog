@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useRouter } from 'expo-router';
 import {
   ActivityIndicator,
   Alert,
@@ -50,6 +51,7 @@ function matchesDuration(duration: number, filter: DurationFilter) {
 }
 
 export default function TrainingsScreen() {
+  const router = useRouter();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const columns = width >= 900 ? 3 : width >= 600 ? 2 : 1;
@@ -180,6 +182,7 @@ export default function TrainingsScreen() {
       renderItem={({ item }) => (
         <TrainingCard
           training={item}
+          onPress={() => router.push({ pathname: '/training/[id]', params: { id: item.id } })}
           style={{ width: cardWidth }}
           onLongPress={() => confirmDelete(item)}
         />
@@ -285,3 +288,4 @@ const styles = StyleSheet.create({
     height: CARD_GAP,
   },
 });
+
