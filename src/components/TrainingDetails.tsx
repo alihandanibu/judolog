@@ -8,9 +8,10 @@ import { formatDate } from '@/utils/format';
 
 type TrainingDetailsProps = {
   training: TrainingSession;
+  from?: string;
 };
 
-export default function TrainingDetails({ training }: TrainingDetailsProps) {
+export default function TrainingDetails({ training, from }: TrainingDetailsProps) {
   const theme = useTheme();
   const styles = createStyles(theme);
   const insets = useSafeAreaInsets();
@@ -48,6 +49,10 @@ export default function TrainingDetails({ training }: TrainingDetailsProps) {
       ) : null}
 
       <Text style={styles.title}>{training.title}</Text>
+
+      {from ? (
+        <Text style={styles.body}>Opened from filter: {from}</Text>
+      ) : null}
 
       <View style={styles.values}>
         {values.map(({ label, value }) => (

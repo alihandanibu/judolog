@@ -6,7 +6,7 @@ import { getTraining } from '@/data/api';
 import { useTheme } from '@/hooks/use-theme';
 
 export default function TrainingDetailsScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, from } = useLocalSearchParams<{ id: string; from?: string }>();
   const theme = useTheme();
   const training = getTraining(id);
 
@@ -27,7 +27,7 @@ export default function TrainingDetailsScreen() {
   return (
     <>
       <Stack.Screen options={{ title: training.title }} />
-      <TrainingDetails training={training} />
+      <TrainingDetails training={training} from={from} />
     </>
   );
 }

@@ -182,7 +182,7 @@ export default function TrainingsScreen() {
       renderItem={({ item }) => (
         <TrainingCard
           training={item}
-          onPress={() => router.push({ pathname: '/training/[id]', params: { id: item.id } })}
+          onPress={() => router.push({ pathname: '/training/[id]', params: { id: item.id, ...(filter !== 'all' ? { from: filter } : {}) } })}
           style={{ width: cardWidth }}
           onLongPress={() => confirmDelete(item)}
         />
