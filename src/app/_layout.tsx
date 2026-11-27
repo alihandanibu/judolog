@@ -37,7 +37,7 @@ export default function RootLayout() {
       }}
     >
       <Stack.Screen
-        name="index"
+        name="(tabs)/(trainings)/index"
         options={{
           title: 'JudoLog',
           headerRight: () => (
@@ -61,7 +61,7 @@ export default function RootLayout() {
           title: 'About JudoLog',
         }}
       />
-      <Stack.Screen name="training/[id]" options={{ title: '' }} />
+      <Stack.Screen name="(tabs)/(trainings)/training/[id]" options={{ title: '' }} />
     </Stack>
   );
 }
