@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
 import { router, Stack } from 'expo-router';
+import { useHeaderHeight } from 'expo-router/react-navigation';
 import {
-  Pressable, ScrollView, StyleSheet, Text, Switch, View,
+  KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, Switch, View,
   type TextInputInstance,
 } from 'react-native';
 import FormField from '@/components/FormField';
@@ -35,6 +36,8 @@ export default function NewTrainingRoute() {
 
   const errors = validateTraining(values);
 
+  const headerHeight = useHeaderHeight();
+
   function set<K extends keyof TrainingFormValues>(key: K, value: TrainingFormValues[K]) {
     setValues((previous) => ({ ...previous, [key]: value }));
   }
@@ -50,7 +53,16 @@ export default function NewTrainingRoute() {
   return (
     <>
       <Stack.Screen options={{ title: 'New training' }} />
-    <ScrollView contentContainerStyle={styles.content}>
+    <KeyboardAvoidingView
+      style={styles.screen}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={headerHeight}
+    >
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        contentContainerStyle={styles.content}
+      >
         <Text style={[styles.title, { color: theme.text }]}>New training</Text>
         <FormField label="Session title" placeholder="e.g. Randori practice" value={values.title} onChangeText={(value) => set('title', value)} autoCapitalize="sentences" returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => dateRef.current?.focus()} error={triedSave ? errors.title : undefined} />
         <FormField label="Date (YYYY-MM-DD)" placeholder="2026-12-04" value={values.date} onChangeText={(value) => set('date', value)} autoCapitalize="none" keyboardType="numbers-and-punctuation" inputRef={dateRef} returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => techniquesRef.current?.focus()} error={triedSave ? errors.date : undefined} />
@@ -81,7 +93,8 @@ export default function NewTrainingRoute() {
         <Pressable accessibilityRole="button" onPress={close} style={styles.cancelButton}>
           <Text style={{ color: theme.muted }}>Cancel</Text>
         </Pressable>
-    </ScrollView>
+      </ScrollView>
+    </KeyboardAvoidingView>
     </>
   );
 }
