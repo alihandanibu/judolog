@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { router, Stack } from 'expo-router';
 import {
   Pressable, ScrollView, StyleSheet, Text,
+  type TextInputInstance,
 } from 'react-native';
 import FormField from '@/components/FormField';
 import { useTheme } from '@/hooks/use-theme';
@@ -22,6 +23,12 @@ export default function NewTrainingRoute() {
 
   const [values, setValues] = useState<TrainingFormValues>(initialValues);
 
+  const dateRef = useRef<TextInputInstance>(null);
+
+  const techniquesRef = useRef<TextInputInstance>(null);
+
+  const durationRef = useRef<TextInputInstance>(null);
+
   function set<K extends keyof TrainingFormValues>(key: K, value: TrainingFormValues[K]) {
     setValues((previous) => ({ ...previous, [key]: value }));
   }
@@ -37,10 +44,10 @@ export default function NewTrainingRoute() {
       <Stack.Screen options={{ title: 'New training' }} />
     <ScrollView contentContainerStyle={styles.content}>
         <Text style={[styles.title, { color: theme.text }]}>New training</Text>
-        <FormField label="Session title" placeholder="e.g. Randori practice" value={values.title} onChangeText={(value) => set('title', value)} autoCapitalize="sentences" />
-        <FormField label="Date (YYYY-MM-DD)" placeholder="2026-12-04" value={values.date} onChangeText={(value) => set('date', value)} autoCapitalize="none" keyboardType="numbers-and-punctuation" />
-        <FormField label="Techniques (comma-separated)" placeholder="O-soto-gari, Uchi-mata" value={values.techniques} onChangeText={(value) => set('techniques', value)} autoCapitalize="sentences" />
-        <FormField label="Duration in minutes" placeholder="90" value={values.duration} onChangeText={(value) => set('duration', value)} keyboardType="decimal-pad" />
+        <FormField label="Session title" placeholder="e.g. Randori practice" value={values.title} onChangeText={(value) => set('title', value)} autoCapitalize="sentences" returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => dateRef.current?.focus()} />
+        <FormField label="Date (YYYY-MM-DD)" placeholder="2026-12-04" value={values.date} onChangeText={(value) => set('date', value)} autoCapitalize="none" keyboardType="numbers-and-punctuation" inputRef={dateRef} returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => techniquesRef.current?.focus()} />
+        <FormField label="Techniques (comma-separated)" placeholder="O-soto-gari, Uchi-mata" value={values.techniques} onChangeText={(value) => set('techniques', value)} autoCapitalize="sentences" inputRef={techniquesRef} returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => durationRef.current?.focus()} />
+        <FormField label="Duration in minutes" placeholder="90" value={values.duration} onChangeText={(value) => set('duration', value)} keyboardType="decimal-pad" inputRef={durationRef} />
         <Pressable
           accessibilityRole="button"
           onPress={() => { void handleSave(); }}
