@@ -7,6 +7,7 @@ import {
 import FormField from '@/components/FormField';
 import FilterChip from '@/components/FilterChip';
 import { useTheme } from '@/hooks/use-theme';
+import { validateTraining } from '@/utils/validate-training';
 import type { TrainingFormValues } from '@/types';
 
 const initialValues: TrainingFormValues = {
@@ -30,6 +31,10 @@ export default function NewTrainingRoute() {
 
   const durationRef = useRef<TextInputInstance>(null);
 
+  const [triedSave, setTriedSave] = useState(false);
+
+  const errors = validateTraining(values);
+
   function set<K extends keyof TrainingFormValues>(key: K, value: TrainingFormValues[K]) {
     setValues((previous) => ({ ...previous, [key]: value }));
   }
@@ -37,6 +42,8 @@ export default function NewTrainingRoute() {
   const close = () => router.canGoBack() ? router.back() : router.replace('/');
 
   function handleSave() {
+    setTriedSave(true);
+    if (Object.keys(validateTraining(values)).length > 0) return;
     console.log(values);
   }
 
@@ -45,16 +52,17 @@ export default function NewTrainingRoute() {
       <Stack.Screen options={{ title: 'New training' }} />
     <ScrollView contentContainerStyle={styles.content}>
         <Text style={[styles.title, { color: theme.text }]}>New training</Text>
-        <FormField label="Session title" placeholder="e.g. Randori practice" value={values.title} onChangeText={(value) => set('title', value)} autoCapitalize="sentences" returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => dateRef.current?.focus()} />
-        <FormField label="Date (YYYY-MM-DD)" placeholder="2026-12-04" value={values.date} onChangeText={(value) => set('date', value)} autoCapitalize="none" keyboardType="numbers-and-punctuation" inputRef={dateRef} returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => techniquesRef.current?.focus()} />
-        <FormField label="Techniques (comma-separated)" placeholder="O-soto-gari, Uchi-mata" value={values.techniques} onChangeText={(value) => set('techniques', value)} autoCapitalize="sentences" inputRef={techniquesRef} returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => durationRef.current?.focus()} />
-        <FormField label="Duration in minutes" placeholder="90" value={values.duration} onChangeText={(value) => set('duration', value)} keyboardType="decimal-pad" inputRef={durationRef} />
+        <FormField label="Session title" placeholder="e.g. Randori practice" value={values.title} onChangeText={(value) => set('title', value)} autoCapitalize="sentences" returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => dateRef.current?.focus()} error={triedSave ? errors.title : undefined} />
+        <FormField label="Date (YYYY-MM-DD)" placeholder="2026-12-04" value={values.date} onChangeText={(value) => set('date', value)} autoCapitalize="none" keyboardType="numbers-and-punctuation" inputRef={dateRef} returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => techniquesRef.current?.focus()} error={triedSave ? errors.date : undefined} />
+        <FormField label="Techniques (comma-separated)" placeholder="O-soto-gari, Uchi-mata" value={values.techniques} onChangeText={(value) => set('techniques', value)} autoCapitalize="sentences" inputRef={techniquesRef} returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => durationRef.current?.focus()} error={triedSave ? errors.techniques : undefined} />
+        <FormField label="Duration in minutes" placeholder="90" value={values.duration} onChangeText={(value) => set('duration', value)} keyboardType="decimal-pad" inputRef={durationRef} error={triedSave ? errors.duration : undefined} />
         <Text style={[styles.label, { color: theme.text }]}>Training focus</Text>
         <View style={styles.chips}>
           {(['Standing', 'Groundwork', 'Randori'] as const).map((focus) => (
             <FilterChip key={focus} label={focus} selected={values.focus === focus} onPress={() => set('focus', focus)} />
           ))}
         </View>
+        {triedSave && errors.focus ? <Text style={{ color: theme.danger }}>{errors.focus}</Text> : null}
         <View style={styles.switchRow}>
           <Text style={[styles.label, { color: theme.text }]}>Add training notes</Text>
           <Switch value={values.addNotes} onValueChange={(value) => set('addNotes', value)} />
