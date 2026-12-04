@@ -7,3 +7,15 @@ export type TrainingSession = {
   notes?: string;
   photoUrl?: string;
 };
+
+export type TrainingFocus = 'Standing' | 'Groundwork' | 'Randori';
+
+export type TrainingFormValues = {
+  title: string;
+  date: string;
+  duration: string;
+  techniques: string;
+  focus: TrainingFocus | '';
+  addNotes: boolean;
+  notes: string;
+};
