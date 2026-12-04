@@ -6,6 +6,7 @@ export type TrainingSession = {
   techniques: string[];
   notes?: string;
   photoUrl?: string;
+  focus?: TrainingFocus;
 };
 
 export type TrainingFocus = 'Standing' | 'Groundwork' | 'Randori';
