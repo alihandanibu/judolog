@@ -80,3 +80,17 @@ Web previews of both tabs:
 | ![Trainings, dark theme](docs/screenshots/trainings-web-dark.png) | ![Stats, dark theme](docs/screenshots/stats-web-dark.png) |
 
 Training photos use remote image URLs and require an internet connection.
+
+## Training form plan (Lab 9)
+
+| Field | Input | Keyboard | Rule |
+| --- | --- | --- | --- |
+| Session title | Text | Default, sentences | At least 3 characters after trimming |
+| Date | Text | Numbers and punctuation | Real YYYY-MM-DD date, not in the future |
+| Techniques | Text | Default | At least one technique; separate more with commas |
+| Duration | Number | Decimal pad | Positive number of minutes, up to 300; comma accepted |
+| Training focus | Choice | None | Choose Standing, Groundwork or Randori |
+| Add notes | Switch | None | Shows optional notes field when enabled |
+| Notes | Text | Default | Optional |
+
+The app generates the session id. The new entry appears at the top of the journal.
