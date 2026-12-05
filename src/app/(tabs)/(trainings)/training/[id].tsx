@@ -1,5 +1,6 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
-import { View } from 'react-native';
+import { useCallback, useState } from 'react';
+import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { Pressable, Text, View } from 'react-native';
 import EmptyState from '@/components/EmptyState';
 import TrainingDetails from '@/components/TrainingDetails';
 import { getTraining } from '@/data/api';
@@ -8,25 +9,30 @@ import { useTheme } from '@/hooks/use-theme';
 export default function TrainingDetailsScreen() {
   const { id, from } = useLocalSearchParams<{ id: string; from?: string }>();
   const theme = useTheme();
-  const training = getTraining(id);
+  const [training, setTraining] = useState(() => getTraining(id));
+  useFocusEffect(useCallback(() => {
+    setTraining(getTraining(id));
+  }, [id]));
 
-  if (!training) {
-    return (
-      <>
-        <Stack.Screen options={{ title: 'Training not found' }} />
-        <View style={{ flex: 1, backgroundColor: theme.background }}>
-          <EmptyState
-            title="Training not found"
-            message="There is no training with this ID."
-          />
-        </View>
-      </>
-    );
-  }
+  if (!training) return (
+    <>
+      <Stack.Screen options={{ title: 'Training not found' }} />
+      <View style={{ flex: 1, backgroundColor: theme.background }}>
+        <EmptyState title="Training not found" message="There is no training with this ID." />
+      </View>
+    </>
+  );
 
   return (
     <>
-      <Stack.Screen options={{ title: training.title }} />
+      <Stack.Screen options={{
+        title: training.title,
+        headerRight: () => (
+          <Pressable onPress={() => router.push({ pathname: '/edit-training/[id]', params: { id } })}>
+            <Text style={{ color: theme.primary, fontSize: 16 }}>Edit</Text>
+          </Pressable>
+        ),
+      }} />
       <TrainingDetails training={training} from={from} />
     </>
   );

@@ -9,7 +9,8 @@ A judo training journal built with Expo, React Native, TypeScript and Expo Route
 - Native Trainings and Stats tabs, each with its own navigation Stack.
 - Statistics for session count, total minutes, average duration and unique techniques.
 - A session-count badge on the Trainings tab.
-- An Add modal with Cancel and Done actions.
+- An Add modal for recording new training sessions with validation.
+- The same form edits existing sessions, including notes and training focus.
 - A training guide presented as a form sheet with half-height and full-height detents.
 - Light and dark themes, typed links and direct-entry navigation.
 - Loading, retry, refresh, empty and not-found states.
@@ -50,7 +51,8 @@ The latest automated web check covered 12 navigation and rendering scenarios. We
 | `/training/4?from=60to89` | Details with the originating filter shown |
 | `/stats` | Training statistics |
 | `/about` | About JudoLog |
-| `/new-training` | Add modal |
+| `/new-training` | Add training form |
+| `/edit-training/4` | Edit training form |
 | `/training-guide` | Training guide form sheet |
 
 Route groups `(tabs)` and `(trainings)` organise navigators without changing these addresses. Each tab keeps its own Stack. Initial routes place the training list beneath directly opened details and the tabs beneath a directly opened modal.
@@ -59,7 +61,7 @@ Route groups `(tabs)` and `(trainings)` organise navigators without changing the
 
 Sessions come from local mock data through a simulated asynchronous API. The list, statistics and badge share journal state. Deletion affects the current session; refreshing or restarting reloads the sample data. The `from` query parameter shows where a training was opened and does not set the list's filter.
 
-The Add modal currently contains an introduction and close actions. Creating and saving a training through a form is not implemented yet.
+The Add and Edit screens share a validated form. Training data is held in memory, so restarting the app resets it to the sample sessions.
 
 ## Project structure
 

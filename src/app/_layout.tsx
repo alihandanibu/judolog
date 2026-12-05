@@ -28,6 +28,7 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="about" options={{ title: 'About JudoLog' }} />
         <Stack.Screen name="new-training" options={{ title: 'New training', presentation: 'modal' }} />
+        <Stack.Screen name="edit-training/[id]" options={{ title: 'Edit training', presentation: 'modal' }} />
         <Stack.Screen name="training-guide" options={{
           title: 'Training guide', presentation: 'formSheet',
           sheetAllowedDetents: [0.5, 1], sheetGrabberVisible: true,
