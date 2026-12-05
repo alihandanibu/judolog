@@ -29,3 +29,19 @@ export function getRelatedTrainings(
       training.durationMinutes === selected.durationMinutes,
   );
 }
+
+export async function saveTraining(session: Omit<TrainingSession, 'id'>): Promise<TrainingSession> {
+  await wait(600);
+  const created: TrainingSession = { ...session, id: String(Date.now()) };
+  trainings.unshift(created);
+  return created;
+}
+
+export async function updateTraining(id: string, changes: Omit<TrainingSession, 'id'>): Promise<TrainingSession> {
+  await wait(600);
+  const index = trainings.findIndex((session) => session.id === id);
+  if (index === -1) throw new Error('Training not found');
+  const updated: TrainingSession = { ...trainings[index], ...changes, id };
+  trainings[index] = updated;
+  return updated;
+}

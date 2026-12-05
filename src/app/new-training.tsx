@@ -2,14 +2,15 @@ import { useRef, useState } from 'react';
 import { router, Stack } from 'expo-router';
 import { useHeaderHeight } from 'expo-router/react-navigation';
 import {
-  KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, Switch, View,
+  KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, Switch, ActivityIndicator, View,
   type TextInputInstance,
 } from 'react-native';
 import FormField from '@/components/FormField';
 import FilterChip from '@/components/FilterChip';
 import { useTheme } from '@/hooks/use-theme';
 import { validateTraining } from '@/utils/validate-training';
-import type { TrainingFormValues } from '@/types';
+import { saveTraining } from '@/data/api';
+import type { TrainingFormValues, TrainingSession } from '@/types';
 
 const initialValues: TrainingFormValues = {
   title: '',
@@ -36,6 +37,10 @@ export default function NewTrainingRoute() {
 
   const errors = validateTraining(values);
 
+  const [saving, setSaving] = useState(false);
+
+  const savingRef = useRef(false);
+
   const headerHeight = useHeaderHeight();
 
   function set<K extends keyof TrainingFormValues>(key: K, value: TrainingFormValues[K]) {
@@ -44,10 +49,31 @@ export default function NewTrainingRoute() {
 
   const close = () => router.canGoBack() ? router.back() : router.replace('/');
 
-  function handleSave() {
+  async function handleSave() {
+    if (savingRef.current) return;
     setTriedSave(true);
     if (Object.keys(validateTraining(values)).length > 0) return;
-    console.log(values);
+
+    const session: Omit<TrainingSession, 'id'> = {
+      title: values.title.trim(),
+      date: values.date,
+      durationMinutes: Number(values.duration.replace(',', '.')),
+      focus: values.focus === '' ? undefined : values.focus,
+      techniques: values.techniques.split(',').map((name) => name.trim()).filter(Boolean),
+      notes: values.addNotes ? values.notes.trim() : undefined,
+    };
+
+    savingRef.current = true;
+    setSaving(true);
+    try {
+      await saveTraining(session);
+      close();
+    } catch (error) {
+      console.error('Could not save training', error);
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
+    }
   }
 
   return (
@@ -85,10 +111,10 @@ export default function NewTrainingRoute() {
         <Pressable
           accessibilityRole="button"
           onPress={() => { void handleSave(); }}
-
-          style={({ pressed }) => [styles.saveButton, { backgroundColor: theme.primary, opacity: pressed || false ? 0.7 : 1 }]}
+          disabled={saving}
+          style={({ pressed }) => [styles.saveButton, { backgroundColor: theme.primary, opacity: pressed || saving ? 0.7 : 1 }]}
         >
-          <Text style={[styles.saveText, { color: theme.onPrimary }]}>Save</Text>
+          <View style={styles.buttonContent}>{saving ? <ActivityIndicator color={theme.onPrimary} /> : null}<Text style={[styles.saveText, { color: theme.onPrimary }]}>Save training</Text></View>
         </Pressable>
         <Pressable accessibilityRole="button" onPress={close} style={styles.cancelButton}>
           <Text style={{ color: theme.muted }}>Cancel</Text>

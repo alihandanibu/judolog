@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { fetchTrainings } from '@/data/api';
 import type { TrainingSession } from '@/types';
 
@@ -10,6 +10,7 @@ type Journal = {
   refreshError: string;
   retry: () => void;
   refresh: () => Promise<void>;
+  reload: () => Promise<void>;
   deleteTraining: (id: string) => void;
 };
 
@@ -64,6 +65,17 @@ export function TrainingsProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  const reload = useCallback(async () => {
+    try {
+      const sessions = await fetchTrainings();
+      setTrainings(sessions);
+      setStatus('ready');
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'Could not load trainings');
+      setStatus('error');
+    }
+  }, []);
+
   function deleteTraining(id: string) {
     setTrainings((sessions) => sessions.filter((session) => session.id !== id));
   }
@@ -71,7 +83,7 @@ export function TrainingsProvider({ children }: { children: ReactNode }) {
   // One journal keeps the list, Stats and tab badge consistent across tabs.
   return (
     <TrainingsContext.Provider value={{
-      trainings, status, errorMessage, refreshing, refreshError, retry, refresh, deleteTraining,
+      trainings, status, errorMessage, refreshing, refreshError, retry, refresh, reload, deleteTraining,
     }}>
       {children}
     </TrainingsContext.Provider>

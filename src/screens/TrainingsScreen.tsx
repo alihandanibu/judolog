@@ -1,5 +1,5 @@
-import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
 import {
   Alert,
   FlatList,
@@ -58,9 +58,13 @@ export default function TrainingsScreen() {
   const columns = width >= 900 ? 3 : width >= 600 ? 2 : 1;
   const cardWidth = (width - 2 * SCREEN_PADDING - (columns - 1) * CARD_GAP) / columns;
 
-  const { trainings, status, refreshing, refreshError, refresh, deleteTraining } = useTrainings();
+  const { trainings, status, refreshing, refreshError, refresh, reload, deleteTraining } = useTrainings();
   const [filter, setFilter] = useState<DurationFilter>('all');
   const [sortOrder, setSortOrder] = useState<SortOrder>('original');
+
+  useFocusEffect(useCallback(() => {
+    void reload();
+  }, [reload]));
 
   function confirmDelete(training: TrainingSession) {
     Alert.alert('Delete training?', `"${training.title}" will be removed.`, [
