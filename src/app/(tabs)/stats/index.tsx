@@ -2,12 +2,13 @@ import { Link } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import EmptyState from '@/components/EmptyState';
 import JournalState from '@/components/JournalState';
-import { useTrainings } from '@/hooks/use-trainings';
+import { useTrainingsStore } from '@/store/trainings-store';
 import { useTheme } from '@/hooks/use-theme';
 
 export default function StatsRoute() {
   const theme = useTheme();
-  const { trainings, status } = useTrainings();
+  const trainings = useTrainingsStore((s) => s.trainings);
+  const status = useTrainingsStore((s) => s.status);
 
   if (status !== 'ready') return <JournalState />;
 

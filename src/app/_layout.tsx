@@ -18,7 +18,6 @@ import { Stack } from 'expo-router';
 import { useEffect } from 'react';
 import { useTrainingsStore } from '@/store/trainings-store';
 import { useHeaderOptions } from '@/hooks/use-header-options';
-import { TrainingsProvider } from '@/hooks/use-trainings';
 
 export const unstable_settings = { anchor: '(tabs)' };
 
@@ -30,7 +29,6 @@ export default function RootLayout() {
     void load();
   }, [load]);
   return (
-    <TrainingsProvider>
       <Stack screenOptions={options}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="about" options={{ title: 'About JudoLog' }} />
@@ -41,7 +39,6 @@ export default function RootLayout() {
           sheetAllowedDetents: [0.5, 1], sheetGrabberVisible: true,
         }} />
       </Stack>
-    </TrainingsProvider>
+
   );
 }
-

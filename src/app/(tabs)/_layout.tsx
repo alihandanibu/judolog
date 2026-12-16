@@ -1,10 +1,11 @@
 import { NativeTabs } from 'expo-router/native-tabs';
 import { useTheme } from '@/hooks/use-theme';
-import { useTrainings } from '@/hooks/use-trainings';
+import { useTrainingsStore } from '@/store/trainings-store';
 
 export default function TabsLayout() {
   const theme = useTheme();
-  const { trainings, status } = useTrainings();
+  const trainings = useTrainingsStore((s) => s.trainings);
+  const status = useTrainingsStore((s) => s.status);
   return (
     <NativeTabs
       backgroundColor={theme.card}
