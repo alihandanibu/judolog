@@ -3,12 +3,14 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import EmptyState from '@/components/EmptyState';
 import JournalState from '@/components/JournalState';
 import { useTrainingsStore } from '@/store/trainings-store';
+import { useShallow } from 'zustand/react/shallow';
 import { useTheme } from '@/hooks/use-theme';
 
 export default function StatsRoute() {
   const theme = useTheme();
-  const trainings = useTrainingsStore((s) => s.trainings);
-  const status = useTrainingsStore((s) => s.status);
+  const { trainings, status } = useTrainingsStore(
+    useShallow((s) => ({ trainings: s.trainings, status: s.status })),
+  );
 
   if (status !== 'ready') return <JournalState />;
 

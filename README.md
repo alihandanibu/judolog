@@ -122,3 +122,6 @@ Derived values such as session count, total minutes, average duration
 and related trainings are calculated from the shared training array
 instead of being stored separately.
 
+## Selector stability (Lab 10 Task 7)
+
+A selector returning a fresh object on every call can cause an unstable snapshot and a maximum update depth error in Zustand 5; Stats uses useShallow to reuse the previous selection when its fields are unchanged. The equality mechanism can be checked independently, but reproducing the React runtime error and confirming its recovery are manual development checks.
