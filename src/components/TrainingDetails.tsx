@@ -1,6 +1,6 @@
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Link, router } from 'expo-router';
-import { getRelatedTrainings } from '@/data/api';
+import { useTrainingsStore } from '@/store/trainings-store';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme, type Theme } from '@/hooks/use-theme';
 import type { TrainingSession } from '@/types';
@@ -15,7 +15,10 @@ export default function TrainingDetails({ training, from }: TrainingDetailsProps
   const theme = useTheme();
   const styles = createStyles(theme);
   const insets = useSafeAreaInsets();
-  const relatedTrainings = getRelatedTrainings(training);
+  const trainings = useTrainingsStore((s) => s.trainings);
+  const relatedTrainings = trainings.filter((session) =>
+    session.id !== training.id && session.durationMinutes === training.durationMinutes,
+  );
 
   function goBack() {
     if (router.canGoBack()) {

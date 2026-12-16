@@ -1,18 +1,18 @@
-import { useCallback, useState } from 'react';
-import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import EmptyState from '@/components/EmptyState';
+import JournalState from '@/components/JournalState';
 import TrainingDetails from '@/components/TrainingDetails';
-import { getTraining } from '@/data/api';
+import { useTraining, useTrainingsStore } from '@/store/trainings-store';
 import { useTheme } from '@/hooks/use-theme';
 
 export default function TrainingDetailsScreen() {
   const { id, from } = useLocalSearchParams<{ id: string; from?: string }>();
   const theme = useTheme();
-  const [training, setTraining] = useState(() => getTraining(id));
-  useFocusEffect(useCallback(() => {
-    setTraining(getTraining(id));
-  }, [id]));
+  const status = useTrainingsStore((s) => s.status);
+  const training = useTraining(id);
+
+  if (status !== 'ready') return <JournalState />;
 
   if (!training) return (
     <>
@@ -28,7 +28,7 @@ export default function TrainingDetailsScreen() {
       <Stack.Screen options={{
         title: training.title,
         headerRight: () => (
-          <Pressable onPress={() => router.push({ pathname: '/edit-training/[id]', params: { id } })}>
+          <Pressable onPress={() => router.push({ pathname: '/edit-training/[id]', params: { id: training.id } })}>
             <Text style={{ color: theme.primary, fontSize: 16 }}>Edit</Text>
           </Pressable>
         ),

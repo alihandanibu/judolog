@@ -113,3 +113,9 @@ export const useTrainingsStore = create<TrainingsState>()(
     },
   })
 );
+
+export function useTraining(id: string | undefined) {
+  return useTrainingsStore((state) =>
+    state.trainings.find((training) => training.id === id),
+  );
+}
