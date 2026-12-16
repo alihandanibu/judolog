@@ -1,10 +1,20 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+﻿import {
+  createContext,
+  useCallback,
+  useContext,
+  useState,
+  type ReactNode,
+} from 'react';
 import { fetchTrainings } from '@/data/api';
+import {
+  useTrainingsStore,
+  type LoadingStatus,
+} from '@/store/trainings-store';
 import type { TrainingSession } from '@/types';
 
 type Journal = {
   trainings: TrainingSession[];
-  status: 'loading' | 'error' | 'ready';
+  status: LoadingStatus;
   errorMessage: string;
   refreshing: boolean;
   refreshError: string;
@@ -16,75 +26,88 @@ type Journal = {
 
 const TrainingsContext = createContext<Journal | null>(null);
 
-export function TrainingsProvider({ children }: { children: ReactNode }) {
-  const [trainings, setTrainings] = useState<TrainingSession[]>([]);
-  const [status, setStatus] = useState<Journal['status']>('loading');
-  const [errorMessage, setErrorMessage] = useState('');
-  const [attempt, setAttempt] = useState(0);
+export function TrainingsProvider({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const trainings = useTrainingsStore((s) => s.trainings);
+  const status = useTrainingsStore((s) => s.status);
+  const errorMessage = useTrainingsStore((s) => s.errorMessage);
+  const load = useTrainingsStore((s) => s.load);
+
   const [refreshing, setRefreshing] = useState(false);
   const [refreshError, setRefreshError] = useState('');
 
-  useEffect(() => {
-    let ignore = false;
-
-    async function load() {
-      try {
-        const sessions = await fetchTrainings();
-        if (!ignore) {
-          setTrainings(sessions);
-          setStatus('ready');
-        }
-      } catch (error) {
-        if (!ignore) {
-          setErrorMessage(error instanceof Error ? error.message : 'Could not load trainings');
-          setStatus('error');
-        }
-      }
-    }
-
-    void load();
-    return () => { ignore = true; };
-  }, [attempt]);
-
   function retry() {
-    setStatus('loading');
-    setErrorMessage('');
-    setAttempt((previous) => previous + 1);
+    void load();
   }
 
   async function refresh() {
     if (refreshing) return;
+
     setRefreshing(true);
     setRefreshError('');
+
     try {
-      setTrainings(await fetchTrainings());
+      const sessions = await fetchTrainings();
+
+      useTrainingsStore.setState({
+        trainings: sessions,
+        status: 'ready',
+      });
     } catch {
-      setRefreshError('Could not refresh trainings. Pull down to try again.');
+      setRefreshError(
+        'Could not refresh trainings. Pull down to try again.',
+      );
     } finally {
       setRefreshing(false);
     }
   }
 
   const reload = useCallback(async () => {
+    if (useTrainingsStore.getState().status !== 'ready') return;
+
     try {
       const sessions = await fetchTrainings();
-      setTrainings(sessions);
-      setStatus('ready');
+
+      useTrainingsStore.setState({
+        trainings: sessions,
+        status: 'ready',
+      });
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : 'Could not load trainings');
-      setStatus('error');
+      useTrainingsStore.setState({
+        status: 'error',
+        errorMessage:
+          error instanceof Error
+            ? error.message
+            : 'Could not load trainings',
+      });
     }
   }, []);
 
   function deleteTraining(id: string) {
-    setTrainings((sessions) => sessions.filter((session) => session.id !== id));
+    useTrainingsStore.setState((state) => ({
+      trainings: state.trainings.filter(
+        (session) => session.id !== id,
+      ),
+    }));
   }
 
-  // One journal keeps the list, Stats and tab badge consistent across tabs.
   return (
-    <TrainingsContext.Provider value={{
-      trainings, status, errorMessage, refreshing, refreshError, retry, refresh, reload, deleteTraining,
-    }}>
+    <TrainingsContext.Provider
+      value={{
+        trainings,
+        status,
+        errorMessage,
+        refreshing,
+        refreshError,
+        retry,
+        refresh,
+        reload,
+        deleteTraining,
+      }}
+    >
       {children}
     </TrainingsContext.Provider>
   );
@@ -92,6 +115,12 @@ export function TrainingsProvider({ children }: { children: ReactNode }) {
 
 export function useTrainings() {
   const journal = useContext(TrainingsContext);
-  if (!journal) throw new Error('useTrainings must be used inside TrainingsProvider');
+
+  if (!journal) {
+    throw new Error(
+      'useTrainings must be used inside TrainingsProvider',
+    );
+  }
+
   return journal;
 }

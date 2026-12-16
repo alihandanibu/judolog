@@ -1,4 +1,4 @@
-/*
+﻿/*
  * Lab 8 navigator plan
  * Root Stack - src/app/_layout.tsx
  *   (tabs) NativeTabs
@@ -15,6 +15,8 @@
  * Parenthesized route groups do not add public URL segments.
  */
 import { Stack } from 'expo-router';
+import { useEffect } from 'react';
+import { useTrainingsStore } from '@/store/trainings-store';
 import { useHeaderOptions } from '@/hooks/use-header-options';
 import { TrainingsProvider } from '@/hooks/use-trainings';
 
@@ -22,6 +24,11 @@ export const unstable_settings = { initialRouteName: '(tabs)' };
 
 export default function RootLayout() {
   const options = useHeaderOptions();
+  const load = useTrainingsStore((state) => state.load);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
   return (
     <TrainingsProvider>
       <Stack screenOptions={options}>
@@ -37,3 +44,4 @@ export default function RootLayout() {
     </TrainingsProvider>
   );
 }
+
