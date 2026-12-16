@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme, type Theme } from '@/hooks/use-theme';
 import type { TrainingSession } from '@/types';
 import { formatDate } from '@/utils/format';
+import { useDurationFormat } from '@/context/settings-context';
 
 type TrainingDetailsProps = {
   training: TrainingSession;
@@ -13,6 +14,7 @@ type TrainingDetailsProps = {
 
 export default function TrainingDetails({ training, from }: TrainingDetailsProps) {
   const theme = useTheme();
+  const formatDuration = useDurationFormat();
   const styles = createStyles(theme);
   const insets = useSafeAreaInsets();
   const trainings = useTrainingsStore((s) => s.trainings);
@@ -29,7 +31,7 @@ export default function TrainingDetails({ training, from }: TrainingDetailsProps
   }
 
   const values = [
-    { label: 'Duration', value: `${training.durationMinutes} min` },
+    { label: 'Duration', value: formatDuration(training.durationMinutes) },
     { label: 'Date', value: formatDate(training.date) },
     { label: 'Session ID', value: training.id },
   ];

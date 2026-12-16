@@ -1,13 +1,16 @@
 import { Link } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import EmptyState from '@/components/EmptyState';
 import JournalState from '@/components/JournalState';
 import { useTrainingsStore } from '@/store/trainings-store';
 import { useShallow } from 'zustand/react/shallow';
 import { useTheme } from '@/hooks/use-theme';
+import { useSettings, useDurationFormat } from '@/context/settings-context';
 
 export default function StatsRoute() {
   const theme = useTheme();
+  const { durationUnit, setDurationUnit } = useSettings();
+  const formatDuration = useDurationFormat();
   const { trainings, status } = useTrainingsStore(
     useShallow((s) => ({ trainings: s.trainings, status: s.status })),
   );
@@ -23,8 +26,8 @@ export default function StatsRoute() {
   const average = trainings.length ? Math.round(totalMinutes / trainings.length) : 0;
   const metrics = [
     { label: 'Sessions', value: String(trainings.length) },
-    { label: 'Total minutes', value: String(totalMinutes) },
-    { label: 'Average minutes', value: String(average) },
+    { label: 'Total duration', value: formatDuration(totalMinutes) },
+    { label: 'Average duration', value: formatDuration(average) },
     { label: 'Techniques practiced', value: String(techniqueCount) },
   ];
 
@@ -41,6 +44,11 @@ export default function StatsRoute() {
       <Text style={[styles.body, { color: theme.muted }]}>
         Your journal, in numbers. Keep showing up and building your judo.
       </Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Text style={{ color: theme.text }}>Display duration in hours</Text>
+        <Switch accessibilityLabel="Display duration in hours" value={durationUnit === 'hours'}
+          onValueChange={(enabled) => setDurationUnit(enabled ? 'hours' : 'minutes')} />
+      </View>
       <View style={styles.metrics}>
         {metrics.map(({ label, value }) => (
           <View key={label} style={[styles.metric, { backgroundColor: theme.card, borderColor: theme.border }]}>
@@ -54,7 +62,7 @@ export default function StatsRoute() {
           <Text style={[styles.eyebrow, { color: theme.primary }]}>LONGEST SESSION</Text>
           <Text style={[styles.sessionTitle, { color: theme.text }]}>{longest.title}</Text>
           <Text style={[styles.body, { color: theme.muted }]}>
-            {longest.durationMinutes} minutes · {longest.date}
+            {formatDuration(longest.durationMinutes)} · {longest.date}
           </Text>
           <Link
             href={{ pathname: '/training/[id]', params: { id: longest.id } }}

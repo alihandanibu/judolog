@@ -20,6 +20,7 @@ import JournalState from '@/components/JournalState';
 import { useTrainingsStore } from '@/store/trainings-store';
 import { useTheme, type Theme } from '@/hooks/use-theme';
 import type { TrainingSession } from '@/types';
+import { useDurationFormat } from '@/context/settings-context';
 
 const SCREEN_PADDING = 16;
 const CARD_GAP = 12;
@@ -68,6 +69,7 @@ function matchesDuration(
 export default function TrainingsScreen() {
   const router = useRouter();
   const theme = useTheme();
+  const formatDuration = useDurationFormat();
   const styles = createStyles(theme);
   const insets = useSafeAreaInsets();
 
@@ -254,7 +256,7 @@ export default function TrainingsScreen() {
           </Text>
 
           <Text style={styles.summary}>
-            {trainings.length} sessions · {totalMinutes} minutes
+            {trainings.length} sessions · {formatDuration(totalMinutes)}
           </Text>
 
           <View style={styles.chips}>

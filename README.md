@@ -125,3 +125,7 @@ instead of being stored separately.
 ## Selector stability (Lab 10 Task 7)
 
 A selector returning a fresh object on every call can cause an unstable snapshot and a maximum update depth error in Zustand 5; Stats uses useShallow to reuse the previous selection when its fields are unchanged. The equality mechanism can be checked independently, but reproducing the React runtime error and confirming its recovery are manual development checks.
+
+## Duration setting (Lab 10 Optional 1)
+
+SettingsProvider uses React Context to share the minutes/hours display preference across the training list, cards, details and statistics. The form and filter thresholds retain explicitly labelled minutes, so changing display units never changes stored values or validation. The setting is in memory and resets on restart.

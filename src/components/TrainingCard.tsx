@@ -2,6 +2,7 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
 import type { TrainingSession } from '@/types';
 import { formatDate } from '@/utils/format';
+import { useDurationFormat } from '@/context/settings-context';
 
 type TrainingCardProps = {
   training: TrainingSession;
@@ -11,10 +12,11 @@ type TrainingCardProps = {
 };
 
 export default function TrainingCard({ training, style, onPress, onLongPress }: TrainingCardProps) {
+  const formatDuration = useDurationFormat();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${training.title}, ${formatDate(training.date)}, ${training.durationMinutes} minutes. Techniques: ${training.techniques.join(", ")}.`}
+      accessibilityLabel={`${training.title}, ${formatDate(training.date)}, ${formatDuration(training.durationMinutes)}. Techniques: ${training.techniques.join(", ")}.`}
       accessibilityHint={onLongPress ? 'Open training details. Long press to delete.' : 'Open training details'}
       onLongPress={onLongPress}
       android_ripple={{ color: '#CBD5E1' }}
@@ -33,7 +35,7 @@ export default function TrainingCard({ training, style, onPress, onLongPress }: 
       <View style={styles.content}>
         <Text style={styles.title}>{training.title}</Text>
         <Text style={styles.details}>
-          {formatDate(training.date)} · {training.durationMinutes} min
+          {formatDate(training.date)} · {formatDuration(training.durationMinutes)}
         </Text>
         <Text style={styles.techniques}>
           {training.techniques.join(' · ')}
