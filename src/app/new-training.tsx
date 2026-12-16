@@ -1,6 +1,7 @@
 
 import { router, Stack } from 'expo-router';
 import TrainingForm from '@/components/TrainingForm';
+import JournalState from '@/components/JournalState';
 import { useTrainingsStore } from '@/store/trainings-store';
 import type { TrainingFormValues } from '@/types';
 
@@ -15,6 +16,7 @@ const emptyValues: TrainingFormValues = {
 };
 
 export default function NewTrainingRoute() {
+  const status = useTrainingsStore((s) => s.status);
   const addTraining = useTrainingsStore(
     (state) => state.addTraining
   );
@@ -23,6 +25,8 @@ export default function NewTrainingRoute() {
     router.canGoBack()
       ? router.back()
       : router.replace('/');
+
+  if (status !== 'ready') return <JournalState />;
 
   return (
     <>

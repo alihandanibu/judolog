@@ -2,6 +2,8 @@
 import { trainings } from './trainings';
 import type { TrainingSession } from '@/types';
 
+let lastTrainingId = 0;
+
 const wait = (milliseconds: number) =>
   new Promise<void>((resolve) =>
     setTimeout(resolve, milliseconds)
@@ -48,7 +50,7 @@ export async function saveTraining(
 
   const created: TrainingSession = {
     ...session,
-    id: String(Date.now()),
+    id: String(lastTrainingId = Math.max(Date.now(), lastTrainingId + 1)),
   };
 
   trainings.unshift(created);

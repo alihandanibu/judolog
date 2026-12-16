@@ -33,6 +33,7 @@ export default function TrainingForm({ initialValues, submitLabel, onSubmit, onC
   const errors = validateTraining(values);
 
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
 
   const savingRef = useRef(false);
 
@@ -44,6 +45,7 @@ export default function TrainingForm({ initialValues, submitLabel, onSubmit, onC
 
   async function handleSave() {
     if (savingRef.current) return;
+    setSaveError('');
     setTriedSave(true);
     if (Object.keys(validateTraining(values)).length > 0) return;
 
@@ -61,7 +63,7 @@ export default function TrainingForm({ initialValues, submitLabel, onSubmit, onC
     try {
       await onSubmit(session);
     } catch (error) {
-      console.error('Could not save training', error);
+      setSaveError(error instanceof Error ? error.message : 'Could not save training. Please try again.');
     } finally {
       savingRef.current = false;
       setSaving(false);
@@ -98,6 +100,9 @@ export default function TrainingForm({ initialValues, submitLabel, onSubmit, onC
         {values.addNotes ? (
           <FormField label="Notes (optional)" multiline numberOfLines={3} value={values.notes} onChangeText={(value) => set('notes', value)} />
         ) : null}
+        {saveError !== '' && (
+          <Text accessibilityRole="alert" style={{ color: theme.danger }}>{saveError}</Text>
+        )}
         <Pressable
           accessibilityRole="button"
           onPress={() => { void handleSave(); }}
