@@ -1,4 +1,4 @@
-﻿/*
+/*
  * Lab 8 navigator plan
  * Root Stack - src/app/_layout.tsx
  *   (tabs) NativeTabs
@@ -20,7 +20,7 @@ import { useTrainingsStore } from '@/store/trainings-store';
 import { useHeaderOptions } from '@/hooks/use-header-options';
 import { TrainingsProvider } from '@/hooks/use-trainings';
 
-export const unstable_settings = { initialRouteName: '(tabs)' };
+export const unstable_settings = { anchor: '(tabs)' };
 
 export default function RootLayout() {
   const options = useHeaderOptions();

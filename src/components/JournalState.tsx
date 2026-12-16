@@ -8,10 +8,10 @@ export default function JournalState() {
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
-      {status === 'loading' ? (
+      {(status === 'idle' || status === 'loading') ? (
         <>
           <ActivityIndicator color={theme.primary} size="large" accessibilityLabel="Loading trainings" />
-          <Text style={{ color: theme.muted }}>Loading trainings…</Text>
+          <Text style={{ color: theme.muted }}>Loading trainingsâ€¦</Text>
         </>
       ) : (
         <>

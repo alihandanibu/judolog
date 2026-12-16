@@ -1,4 +1,4 @@
-﻿import { create } from 'zustand';
+import { create } from 'zustand';
 import { fetchTrainings } from '@/data/api';
 import type { TrainingSession } from '@/types';
 
