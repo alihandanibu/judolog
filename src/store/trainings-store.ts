@@ -1,5 +1,11 @@
+
 import { create } from 'zustand';
-import { fetchTrainings } from '@/data/api';
+import {
+  fetchTrainings,
+  saveTraining,
+  updateTraining as updateTrainingApi,
+  deleteTraining as deleteTrainingApi,
+} from '@/data/api';
 import type { TrainingSession } from '@/types';
 
 export type LoadingStatus =
@@ -8,13 +14,31 @@ export type LoadingStatus =
   | 'error'
   | 'ready';
 
+type TrainingInput = Omit<TrainingSession, 'id'>;
+
 type TrainingsState = {
   trainings: TrainingSession[];
   status: LoadingStatus;
   errorMessage: string;
+
   load: () => Promise<void>;
   refresh: () => Promise<void>;
+
+  addTraining: (session: TrainingInput) => Promise<void>;
+
+  updateTraining: (
+    id: string,
+    changes: TrainingInput
+  ) => Promise<void>;
+
+  deleteTraining: (id: string) => Promise<void>;
 };
+
+function fetchSessions() {
+  return fetchTrainings({
+    fail: process.env.EXPO_PUBLIC_FAIL_TRAININGS === 'true',
+  });
+}
 
 export const useTrainingsStore = create<TrainingsState>()(
   (set, get) => ({
@@ -22,18 +46,10 @@ export const useTrainingsStore = create<TrainingsState>()(
     status: 'idle',
     errorMessage: '',
 
-    refresh: async () => {
-      const trainings = await fetchTrainings({ fail: process.env.EXPO_PUBLIC_FAIL_TRAININGS === 'true' });
-      set({ trainings });
-    },
-
     load: async () => {
-      const currentStatus = get().status;
+      const status = get().status;
 
-      if (
-        currentStatus === 'loading' ||
-        currentStatus === 'ready'
-      ) {
+      if (status === 'loading' || status === 'ready') {
         return;
       }
 
@@ -45,7 +61,7 @@ export const useTrainingsStore = create<TrainingsState>()(
       });
 
       try {
-        const trainings = await fetchTrainings({ fail: process.env.EXPO_PUBLIC_FAIL_TRAININGS === 'true' });
+        const trainings = await fetchSessions();
 
         set({
           trainings,
@@ -61,5 +77,39 @@ export const useTrainingsStore = create<TrainingsState>()(
         });
       }
     },
-  }),
+
+    refresh: async () => {
+      const trainings = await fetchSessions();
+
+      set({ trainings });
+    },
+
+    addTraining: async (session) => {
+      const created = await saveTraining(session);
+
+      set((state) => ({
+        trainings: [created, ...state.trainings],
+      }));
+    },
+
+    updateTraining: async (id, changes) => {
+      const updated = await updateTrainingApi(id, changes);
+
+      set((state) => ({
+        trainings: state.trainings.map((training) =>
+          training.id === id ? updated : training
+        ),
+      }));
+    },
+
+    deleteTraining: async (id) => {
+      await deleteTrainingApi(id);
+
+      set((state) => ({
+        trainings: state.trainings.filter(
+          (training) => training.id !== id
+        ),
+      }));
+    },
+  })
 );
