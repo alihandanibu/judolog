@@ -13,6 +13,7 @@ type TrainingsState = {
   status: LoadingStatus;
   errorMessage: string;
   load: () => Promise<void>;
+  refresh: () => Promise<void>;
 };
 
 export const useTrainingsStore = create<TrainingsState>()(
@@ -20,6 +21,11 @@ export const useTrainingsStore = create<TrainingsState>()(
     trainings: [],
     status: 'idle',
     errorMessage: '',
+
+    refresh: async () => {
+      const trainings = await fetchTrainings({ fail: process.env.EXPO_PUBLIC_FAIL_TRAININGS === 'true' });
+      set({ trainings });
+    },
 
     load: async () => {
       const currentStatus = get().status;
@@ -39,7 +45,7 @@ export const useTrainingsStore = create<TrainingsState>()(
       });
 
       try {
-        const trainings = await fetchTrainings();
+        const trainings = await fetchTrainings({ fail: process.env.EXPO_PUBLIC_FAIL_TRAININGS === 'true' });
 
         set({
           trainings,

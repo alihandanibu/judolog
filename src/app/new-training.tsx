@@ -1,6 +1,7 @@
 import { router, Stack } from 'expo-router';
 import TrainingForm from '@/components/TrainingForm';
 import { saveTraining } from '@/data/api';
+import { useTrainingsStore } from '@/store/trainings-store';
 import type { TrainingFormValues } from '@/types';
 
 const emptyValues: TrainingFormValues = {
@@ -22,7 +23,7 @@ export default function NewTrainingRoute() {
         initialValues={emptyValues}
         submitLabel="Save training"
         onCancel={close}
-        onSubmit={async (session) => { await saveTraining(session); close(); }}
+        onSubmit={async (session) => { await saveTraining(session); await useTrainingsStore.getState().refresh(); close(); }}
       />
     </>
   );

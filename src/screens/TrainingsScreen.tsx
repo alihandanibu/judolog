@@ -1,5 +1,5 @@
-import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useRouter } from 'expo-router';
+import { useRef, useState } from 'react';
 import {
   Alert,
   FlatList,
@@ -14,6 +14,7 @@ import FilterChip from '@/components/FilterChip';
 import TrainingCard from '@/components/TrainingCard';
 import JournalState from '@/components/JournalState';
 import { useTrainings } from '@/hooks/use-trainings';
+import { useTrainingsStore } from '@/store/trainings-store';
 import type { TrainingSession } from '@/types';
 import { useTheme, type Theme } from '@/hooks/use-theme';
 
@@ -58,13 +59,35 @@ export default function TrainingsScreen() {
   const columns = width >= 900 ? 3 : width >= 600 ? 2 : 1;
   const cardWidth = (width - 2 * SCREEN_PADDING - (columns - 1) * CARD_GAP) / columns;
 
-  const { trainings, status, refreshing, refreshError, refresh, reload, deleteTraining } = useTrainings();
+  const trainings = useTrainingsStore((s) => s.trainings);
+  const status = useTrainingsStore((s) => s.status);
+  const refresh = useTrainingsStore((s) => s.refresh);
+  const { deleteTraining } = useTrainings();
+
+  const [refreshing, setRefreshing] = useState(false);
+  const [refreshError, setRefreshError] = useState('');
+  const refreshingRef = useRef(false);
   const [filter, setFilter] = useState<DurationFilter>('all');
   const [sortOrder, setSortOrder] = useState<SortOrder>('original');
 
-  useFocusEffect(useCallback(() => {
-    void reload();
-  }, [reload]));
+  async function handleRefresh() {
+    if (refreshingRef.current) return;
+
+    refreshingRef.current = true;
+    setRefreshing(true);
+    setRefreshError('');
+
+    try {
+      await refresh();
+    } catch {
+      setRefreshError(
+        'Could not refresh trainings. Pull down to try again.',
+      );
+    } finally {
+      refreshingRef.current = false;
+      setRefreshing(false);
+    }
+  }
 
   function confirmDelete(training: TrainingSession) {
     Alert.alert('Delete training?', `"${training.title}" will be removed.`, [
@@ -110,7 +133,7 @@ export default function TrainingsScreen() {
       contentInsetAdjustmentBehavior="automatic"
       data={displayedTrainings}
       refreshing={refreshing}
-      onRefresh={refresh}
+      onRefresh={handleRefresh}
       keyExtractor={(training) => training.id}
       renderItem={({ item }) => (
         <TrainingCard

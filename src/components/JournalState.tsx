@@ -1,9 +1,11 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
-import { useTrainings } from '@/hooks/use-trainings';
+import { useTrainingsStore } from '@/store/trainings-store';
 import { useTheme } from '@/hooks/use-theme';
 
 export default function JournalState() {
-  const { status, errorMessage, retry } = useTrainings();
+  const status = useTrainingsStore((s) => s.status);
+  const errorMessage = useTrainingsStore((s) => s.errorMessage);
+  const load = useTrainingsStore((s) => s.load);
   const theme = useTheme();
 
   return (
@@ -18,7 +20,7 @@ export default function JournalState() {
           <Text accessibilityRole="alert" style={{ color: theme.text }}>{errorMessage}</Text>
           <Pressable
             accessibilityRole="button"
-            onPress={retry}
+            onPress={() => { void load(); }}
             style={[styles.button, { backgroundColor: theme.primary }]}
           >
             <Text style={{ color: theme.onPrimary, fontWeight: '700' }}>Try again</Text>

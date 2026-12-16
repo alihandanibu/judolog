@@ -2,6 +2,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Text, View } from 'react-native';
 import TrainingForm from '@/components/TrainingForm';
 import { getTraining, updateTraining } from '@/data/api';
+import { useTrainingsStore } from '@/store/trainings-store';
 import { useTheme } from '@/hooks/use-theme';
 import { toFormValues } from '@/utils/to-form-values';
 
@@ -28,6 +29,7 @@ export default function EditTrainingRoute() {
         }}
         onSubmit={async (session) => {
           await updateTraining(id, session);
+          await useTrainingsStore.getState().refresh();
           if (router.canGoBack()) router.back();
           else router.replace({ pathname: '/training/[id]', params: { id } });
         }}
