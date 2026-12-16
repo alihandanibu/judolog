@@ -129,3 +129,5 @@ A selector returning a fresh object on every call can cause an unstable snapshot
 ## Duration setting (Lab 10 Optional 1)
 
 SettingsProvider uses React Context to share the minutes/hours display preference across the training list, cards, details and statistics. The form and filter thresholds retain explicitly labelled minutes, so changing display units never changes stored values or validation. The setting is in memory and resets on restart.
+
+The native Trainings tab badge selects only the training count and is hidden for an empty journal (Lab 10 Optional 2).

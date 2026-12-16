@@ -4,7 +4,7 @@ import { useTrainingsStore } from '@/store/trainings-store';
 
 export default function TabsLayout() {
   const theme = useTheme();
-  const trainings = useTrainingsStore((s) => s.trainings);
+  const count = useTrainingsStore((s) => s.trainings.length);
   const status = useTrainingsStore((s) => s.status);
   return (
     <NativeTabs
@@ -17,8 +17,8 @@ export default function TabsLayout() {
       <NativeTabs.Trigger name="(trainings)">
         <NativeTabs.Trigger.Label>Trainings</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="list.bullet" md="list" />
-        {status === 'ready' && trainings.length > 0 ? (
-          <NativeTabs.Trigger.Badge>{String(trainings.length)}</NativeTabs.Trigger.Badge>
+        {status === 'ready' && count > 0 ? (
+          <NativeTabs.Trigger.Badge>{String(count)}</NativeTabs.Trigger.Badge>
         ) : null}
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="stats">
