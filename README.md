@@ -4,6 +4,9 @@ A judo training journal built with Expo, React Native, TypeScript and Expo Route
 
 ## Features
 
+- Shared Zustand training store with one initial load and immutable CRUD actions.
+- Reactive details, statistics and badge; shared duration display setting.
+
 - Responsive training list with duration filters and date/duration sorting.
 - Training details with photos, techniques, notes and related sessions.
 - Native Trainings and Stats tabs, each with its own navigation Stack.
@@ -59,7 +62,7 @@ Route groups `(tabs)` and `(trainings)` organise navigators without changing the
 
 ## Data
 
-Sessions come from local mock data through a simulated asynchronous API. The list, statistics and badge share journal state. Deletion affects the current session; refreshing or restarting reloads the sample data. The `from` query parameter shows where a training was opened and does not set the list's filter.
+Sessions come from local mock data through a simulated asynchronous API. The list, details, statistics and badge subscribe to one Zustand store. Refresh reads the current mock server data; create, edit and delete update both the mock server and store. Restarting resets the sample data. The `from` query parameter shows where a training was opened and does not set the list's filter.
 
 The Add and Edit screens share a validated form. Training data is held in memory, so restarting the app resets it to the sample sessions.
 
@@ -68,7 +71,9 @@ The Add and Edit screens share a validated form. Training data is held in memory
 - `src/app` — routes and navigator layouts.
 - `src/components` — cards, details, links and state displays.
 - `src/screens` — the training list screen.
-- `src/hooks` — theme, shared headers and journal state.
+- `src/hooks` — theme and shared headers.
+- `src/store` — Zustand training data, selectors and async actions.
+- `src/context` — shared display settings.
 - `src/data` — sample sessions and API functions.
 - `src/utils` — formatting helpers.
 
@@ -114,7 +119,7 @@ The app generates the session id. The new entry appears at the top of the journa
 | sortOrder | TrainingsScreen | Local | List sorting |
 | attempt | Old TrainingsProvider | Remove | Replaced by the store load action |
 
-The Zustand store will be the single source of truth for training
+The Zustand store is the single source of truth for training
 sessions and shared loading state. Form inputs, filters, sorting and
 refresh indicators remain local.
 
@@ -131,3 +136,9 @@ A selector returning a fresh object on every call can cause an unstable snapshot
 SettingsProvider uses React Context to share the minutes/hours display preference across the training list, cards, details and statistics. The form and filter thresholds retain explicitly labelled minutes, so changing display units never changes stored values or validation. The setting is in memory and resets on restart.
 
 The native Trainings tab badge selects only the training count and is hidden for an empty journal (Lab 10 Optional 2).
+
+## Lab 10 verification
+
+TypeScript, ESLint, whitespace checks and the API import boundary are checked before the final commit. Manual verification: normal and failed startup, Try again, CRUD without navigation reload, refresh after deletion, direct details and edit routes, unknown ID, empty journal, Stats, duration setting and native badge. Native gestures and keyboard behaviour require a device/emulator. Runtime checks are not claimed solely from static checks.
+
+For failure injection, start Expo with EXPO_PUBLIC_FAIL_TRAININGS=true; unset it and restart for normal operation.

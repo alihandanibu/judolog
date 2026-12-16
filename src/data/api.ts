@@ -22,26 +22,6 @@ export async function fetchTrainings(
   return [...trainings];
 }
 
-// READ ONE
-export function getTraining(
-  id: string
-): TrainingSession | undefined {
-  return trainings.find(
-    (training) => training.id === id
-  );
-}
-
-// READ RELATED
-export function getRelatedTrainings(
-  selected: TrainingSession
-): TrainingSession[] {
-  return trainings.filter(
-    (training) =>
-      training.id !== selected.id &&
-      training.durationMinutes === selected.durationMinutes
-  );
-}
-
 // CREATE
 export async function saveTraining(
   session: Omit<TrainingSession, 'id'>
