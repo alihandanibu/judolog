@@ -96,3 +96,29 @@ Training photos use remote image URLs and require an internet connection.
 | Notes | Text | Default | Optional |
 
 The app generates the session id. The new entry appears at the top of the journal.
+
+## State Management Plan (Lab 10)
+
+| State | Used by | Decision | Reason |
+| --- | --- | --- | --- |
+| trainings | List, Details, Edit, Stats, Badge | Global | Shared training data |
+| status | List, Details, Edit, Stats, Badge | Global | Shared loading status |
+| errorMessage | JournalState | Global | Shared loading errors |
+| training | Training details | Derived | Select a training by ID from the store |
+| values | TrainingForm | Local | Current form input |
+| triedSave | TrainingForm | Local | Controls validation visibility |
+| saving | TrainingForm | Local | Tracks form submission |
+| refreshing | TrainingsScreen | Local | Pull-to-refresh indicator |
+| refreshError | TrainingsScreen | Local | Refresh-specific error |
+| filter | TrainingsScreen | Local | Duration filter |
+| sortOrder | TrainingsScreen | Local | List sorting |
+| attempt | Old TrainingsProvider | Remove | Replaced by the store load action |
+
+The Zustand store will be the single source of truth for training
+sessions and shared loading state. Form inputs, filters, sorting and
+refresh indicators remain local.
+
+Derived values such as session count, total minutes, average duration
+and related trainings are calculated from the shared training array
+instead of being stored separately.
+
