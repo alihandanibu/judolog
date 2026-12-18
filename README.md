@@ -142,3 +142,16 @@ The native Trainings tab badge selects only the training count and is hidden for
 TypeScript, ESLint, whitespace checks and the API import boundary are checked before the final commit. Manual verification: normal and failed startup, Try again, CRUD without navigation reload, refresh after deletion, direct details and edit routes, unknown ID, empty journal, Stats, duration setting and native badge. Native gestures and keyboard behaviour require a device/emulator. Runtime checks are not claimed solely from static checks.
 
 For failure injection, start Expo with EXPO_PUBLIC_FAIL_TRAININGS=true; unset it and restart for normal operation.
+
+## Saved on the device
+
+| State | Save? | Reason |
+| --- | --- | --- |
+| Training sessions (including notes, date, techniques and focus) | Yes | User-created journal data |
+| Duration display unit | No in the core lab | In-memory preference; optional second store can persist it |
+| Filter and sort order | No | Temporary list controls |
+| Form values, validation, saving and save errors | No | Only current form; unsaved edits are not journal entries |
+| Count, totals, average, longest, filtered and related sessions | No | Derived from trainings |
+| status, errorMessage, refreshing and refreshError | No | Old fake-server state, removed in Lab 11 |
+| hydrated and hydration errors | No | Must be determined anew on each launch |
+| Store actions and secrets | No | Functions are code; secrets do not belong in AsyncStorage |
