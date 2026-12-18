@@ -10,7 +10,7 @@ import { useSettings, useDurationFormat } from '@/context/settings-context';
 
 export default function StatsRoute() {
   const theme = useTheme();
-  const { durationUnit, setDurationUnit } = useSettings();
+  const { durationUnit, setDurationUnit, settingsHydrated } = useSettings();
   const formatDuration = useDurationFormat();
   const { trainings, hydrated } = useTrainingsStore(
     useShallow((s) => ({ trainings: s.trainings, hydrated: s.hydrated })),
@@ -47,7 +47,7 @@ export default function StatsRoute() {
       </Text>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Text style={{ color: theme.text }}>Display duration in hours</Text>
-        <Switch accessibilityLabel="Display duration in hours" value={durationUnit === 'hours'}
+        <Switch accessibilityLabel="Display duration in hours" disabled={!settingsHydrated} value={durationUnit === 'hours'}
           onValueChange={(enabled) => setDurationUnit(enabled ? 'hours' : 'minutes')} />
       </View>
       <ConditioningWeather />

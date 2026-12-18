@@ -1,17 +1,19 @@
-import { createContext, useContext, useState, type ReactNode } from 'react';
-
-type DurationUnit = 'minutes' | 'hours';
+import { createContext, useContext, type ReactNode } from 'react';
+import { useSettingsStore, type DurationUnit } from '@/store/settings-store';
 type Settings = {
   durationUnit: DurationUnit;
   setDurationUnit: (unit: DurationUnit) => void;
+  settingsHydrated: boolean;
 };
 
 const SettingsContext = createContext<Settings | null>(null);
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
-  const [durationUnit, setDurationUnit] = useState<DurationUnit>('minutes');
+  const durationUnit = useSettingsStore((s) => s.durationUnit);
+  const setDurationUnit = useSettingsStore((s) => s.setDurationUnit);
+  const settingsHydrated = useSettingsStore((s) => s.hydrated);
   return (
-    <SettingsContext.Provider value={{ durationUnit, setDurationUnit }}>
+    <SettingsContext.Provider value={{ durationUnit, setDurationUnit, settingsHydrated }}>
       {children}
     </SettingsContext.Provider>
   );

@@ -134,7 +134,7 @@ A selector returning a fresh object on every call can cause an unstable snapshot
 
 ## Duration setting (Lab 10 Optional 1)
 
-SettingsProvider uses React Context to share the minutes/hours display preference across the training list, cards, details and statistics. The form and filter thresholds retain explicitly labelled minutes, so changing display units never changes stored values or validation. The setting is in memory and resets on restart.
+SettingsProvider uses React Context to share the minutes/hours display preference across the training list, cards, details and statistics. The form and filter thresholds retain explicitly labelled minutes, so changing display units never changes stored values or validation. In Lab 10 the setting was in memory; Lab 11 Optional 2 now persists it.
 
 The native Trainings tab badge selects only the training count and is hidden for an empty journal (Lab 10 Optional 2).
 
@@ -149,7 +149,7 @@ The fake-server failure injection above is no longer applicable after Lab 11.
 | State | Save? | Reason |
 | --- | --- | --- |
 | Training sessions (including notes, date, techniques and focus) | Yes | User-created journal data |
-| Duration display unit | No in the core lab | In-memory preference; optional second store can persist it |
+| Duration display unit | Yes (optional 2) | User-selected preference saved in a separate store |
 | Filter and sort order | No | Temporary list controls |
 | Form values, validation, saving and save errors | No | Only current form; unsaved edits are not journal entries |
 | Count, totals, average, longest, filtered and related sessions | No | Derived from trainings |
@@ -169,3 +169,7 @@ The fake-server failure injection above is no longer applicable after Lab 11.
 ## Lab 11 Optional 1: public API
 
 Stats shows outdoor-conditioning weather for fixed Sarajevo coordinates, using Open-Meteo with TanStack Query. Pending, error and retry are handled independently from the saved training journal. Requires internet. Manual check: online result, offline/error and Try again.
+
+## Lab 11 Optional 2: remembered setting
+
+Duration display preference is persisted separately under judolog-settings (version 1). Context still provides the display setting to consumers. Manual check: switch to hours, fully restart and verify hours are retained.
