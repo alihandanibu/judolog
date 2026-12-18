@@ -1,5 +1,7 @@
 
 import { create } from 'zustand';
+import { persist, createJSONStorage } from 'zustand/middleware';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   fetchTrainings,
   saveTraining,
@@ -41,7 +43,7 @@ function fetchSessions() {
 }
 
 export const useTrainingsStore = create<TrainingsState>()(
-  (set, get) => ({
+  persist((set, get) => ({
     trainings: [],
     status: 'idle',
     errorMessage: '',
@@ -111,6 +113,11 @@ export const useTrainingsStore = create<TrainingsState>()(
         ),
       }));
     },
+  }), {
+    name: 'judolog-trainings',
+    storage: createJSONStorage(() => AsyncStorage),
+    partialize: (state) => ({ trainings: state.trainings }),
+    version: 1,
   })
 );
 
