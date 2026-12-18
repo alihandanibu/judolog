@@ -64,3 +64,11 @@ export const useTrainingsStore = create<TrainingsState>()(
 export function useTraining(id: string | undefined) {
   return useTrainingsStore((state) => state.trainings.find((training) => training.id === id));
 }
+
+// Reset is explicit and destructive; the UI asks for confirmation.
+export async function resetTrainings() {
+  if (!useTrainingsStore.getState().hydrated && !useHydrationIssue.getState().message) throw new Error('Wait for saved data to load');
+  await AsyncStorage.removeItem(TRAININGS_STORAGE_KEY);
+  useTrainingsStore.setState({ trainings: startingTrainings(), hydrated: true });
+  useHydrationIssue.setState({ message: '' });
+}

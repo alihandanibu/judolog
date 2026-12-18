@@ -1,10 +1,30 @@
 import { router, Stack } from 'expo-router';
 import { useTheme, type Theme } from '@/hooks/use-theme';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { resetTrainings, useTrainingsStore, useHydrationIssue } from '@/store/trainings-store';
 
 export default function AboutScreen() {
   const theme = useTheme();
   const styles = createStyles(theme);
+  const hydrated = useTrainingsStore((s) => s.hydrated);
+  const issue = useHydrationIssue((s) => s.message);
+  async function performReset() {
+    try { await resetTrainings(); } catch {
+      if (Platform.OS === 'web') window.alert('Could not reset saved data');
+      else Alert.alert('Reset failed', 'Could not reset saved data');
+    }
+  }
+  function confirmReset() {
+    const message = 'Replace your saved journal with the original sample sessions?';
+    if (Platform.OS === 'web') {
+      if (window.confirm(message)) void performReset();
+    } else {
+      Alert.alert('Reset journal?', message, [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Reset', style: 'destructive', onPress: () => { void performReset(); } },
+      ]);
+    }
+  }
   function goBack() {
     if (router.canGoBack()) {
       router.back();
@@ -38,6 +58,10 @@ export default function AboutScreen() {
           JudoLog is a training journal for judoka. It shows training sessions,
           practiced techniques and time spent on the mat.
         </Text>
+        <Pressable accessibilityRole="button" disabled={!hydrated && !issue}
+          onPress={confirmReset} style={{ padding: 12, opacity: hydrated || issue ? 1 : 0.5 }}>
+          <Text style={{ color: theme.danger, fontWeight: '700' }}>Reset saved journal</Text>
+        </Pressable>
       </View>
     </>
   );
@@ -66,4 +90,3 @@ const createStyles = (theme: Theme) => StyleSheet.create({
     paddingHorizontal: 8,
   },
 });
-
