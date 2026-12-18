@@ -87,15 +87,11 @@ export default function TrainingsScreen() {
   // Global state: Zustand selectors
   const trainings = useTrainingsStore((s) => s.trainings);
   const status = useTrainingsStore((s) => s.status);
-  const refresh = useTrainingsStore((s) => s.refresh);
   const deleteTraining = useTrainingsStore(
     (s) => s.deleteTraining,
   );
 
   // Local UI state
-  const [refreshing, setRefreshing] = useState(false);
-  const [refreshError, setRefreshError] = useState('');
-
   const [filter, setFilter] =
     useState<DurationFilter>('all');
 
@@ -103,29 +99,7 @@ export default function TrainingsScreen() {
     useState<SortOrder>('original');
 
   // Guards against duplicate requests
-  const refreshingRef = useRef(false);
   const deletingRef = useRef(new Set<string>());
-
-  // Refresh training data
-  async function handleRefresh() {
-    if (refreshingRef.current) return;
-
-    refreshingRef.current = true;
-
-    setRefreshing(true);
-    setRefreshError('');
-
-    try {
-      await refresh();
-    } catch {
-      setRefreshError(
-        'Could not refresh trainings. Pull down to try again.',
-      );
-    } finally {
-      refreshingRef.current = false;
-      setRefreshing(false);
-    }
-  }
 
   // Confirm and delete a training
   function confirmDelete(training: TrainingSession) {
@@ -228,8 +202,6 @@ export default function TrainingsScreen() {
       style={styles.screen}
       contentInsetAdjustmentBehavior="automatic"
       data={displayedTrainings}
-      refreshing={refreshing}
-      onRefresh={handleRefresh}
       keyExtractor={(training) => training.id}
       renderItem={({ item }) => (
         <TrainingCard
@@ -281,14 +253,6 @@ export default function TrainingsScreen() {
             ))}
           </View>
 
-          {refreshError !== '' && (
-            <Text
-              accessibilityRole="alert"
-              style={styles.refreshError}
-            >
-              {refreshError}
-            </Text>
-          )}
         </View>
       }
       ListHeaderComponentStyle={styles.header}
@@ -347,9 +311,6 @@ const createStyles = (theme: Theme) =>
       flexDirection: 'row',
       flexWrap: 'wrap',
       gap: 8,
-    },
-    refreshError: {
-      color: theme.danger,
     },
     row: {
       gap: CARD_GAP,

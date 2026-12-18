@@ -15,8 +15,6 @@
  * Parenthesized route groups do not add public URL segments.
  */
 import { Stack } from 'expo-router';
-import { useEffect } from 'react';
-import { useTrainingsStore } from '@/store/trainings-store';
 import { SettingsProvider } from '@/context/settings-context';
 import { useHeaderOptions } from '@/hooks/use-header-options';
 
@@ -24,11 +22,6 @@ export const unstable_settings = { anchor: '(tabs)' };
 
 export default function RootLayout() {
   const options = useHeaderOptions();
-  const load = useTrainingsStore((state) => state.load);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
   return (
     <SettingsProvider>
       <Stack screenOptions={options}>
