@@ -5,6 +5,7 @@ import {
   Alert,
   FlatList,
   Platform,
+  Pressable,
   StyleSheet,
   Text,
   useWindowDimensions,
@@ -204,22 +205,44 @@ export default function TrainingsScreen() {
       data={displayedTrainings}
       keyExtractor={(training) => training.id}
       renderItem={({ item }) => (
-        <TrainingCard
-          training={item}
-          onPress={() =>
-            router.push({
-              pathname: '/training/[id]',
-              params: {
-                id: item.id,
-                ...(filter !== 'all'
-                  ? { from: filter }
-                  : {}),
-              },
-            })
-          }
-          style={{ width: cardWidth }}
-          onLongPress={() => confirmDelete(item)}
-        />
+        <View style={{ width: cardWidth, gap: 6 }}>
+          <TrainingCard
+            training={item}
+            onPress={() =>
+              router.push({
+                pathname: '/training/[id]',
+                params: {
+                  id: item.id,
+                  ...(filter !== 'all'
+                    ? { from: filter }
+                    : {}),
+                },
+              })
+            }
+            onLongPress={() => confirmDelete(item)}
+          />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Delete ${item.title}`}
+            onPress={() => confirmDelete(item)}
+            style={({ pressed }) => ({
+              minHeight: 44,
+              borderWidth: 1,
+              borderColor: theme.danger,
+              borderRadius: 10,
+              alignItems: 'center',
+              justifyContent: 'center',
+              opacity: pressed ? 0.6 : 1,
+            })}
+          >
+            <Text style={{
+              color: theme.danger,
+              fontWeight: '600',
+            }}>
+              Delete training
+            </Text>
+          </Pressable>
+        </View>
       )}
       ListHeaderComponent={
         <View style={styles.headerContent}>
