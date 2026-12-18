@@ -1,12 +1,16 @@
 # Lab 11 Task 6: native restart test
 
-Student-confirmed manual test on Expo Go (recorded 2026-12-18).
+Status: Pending manual verification on a physical device.
 
-- [x] Add a training.
-- [x] Edit a different training.
-- [x] Delete a third training.
-- [x] Record Stats before restart.
-- [x] Fully close the app from recent apps and reopen the project.
-- [x] Added, edited and deleted records remain correct; Stats match.
+Automated persistence tests passed using simulated storage.
 
-This is a student-reported result, not an automated device test.
+Native verification checklist:
+
+- [ ] Add a training.
+- [ ] Edit a different training.
+- [ ] Delete a third training.
+- [ ] Record Stats before restart.
+- [ ] Fully close Expo Go and reopen the project.
+- [ ] Confirm all changes and statistics survived.
+
+Native persistence is not yet manually verified.
