@@ -9,10 +9,10 @@ import { useTheme } from '@/hooks/use-theme';
 export default function TrainingDetailsScreen() {
   const { id, from } = useLocalSearchParams<{ id: string; from?: string }>();
   const theme = useTheme();
-  const status = useTrainingsStore((s) => s.status);
+  const hydrated = useTrainingsStore((s) => s.hydrated);
   const training = useTraining(id);
 
-  if (status !== 'ready') return <JournalState />;
+  if (!hydrated) return <JournalState />;
 
   if (!training) return (
     <>

@@ -86,7 +86,7 @@ export default function TrainingsScreen() {
 
   // Global state: Zustand selectors
   const trainings = useTrainingsStore((s) => s.trainings);
-  const status = useTrainingsStore((s) => s.status);
+  const hydrated = useTrainingsStore((s) => s.hydrated);
   const deleteTraining = useTrainingsStore(
     (s) => s.deleteTraining,
   );
@@ -188,7 +188,7 @@ export default function TrainingsScreen() {
   )?.label;
 
   // Loading and error states
-  if (status !== 'ready') {
+  if (!hydrated) {
     return <JournalState />;
   }
 

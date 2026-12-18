@@ -9,11 +9,11 @@ import { toFormValues } from '@/utils/to-form-values';
 export default function EditTrainingRoute() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const theme = useTheme();
-  const status = useTrainingsStore((s) => s.status);
+  const hydrated = useTrainingsStore((s) => s.hydrated);
   const updateTraining = useTrainingsStore((s) => s.updateTraining);
   const training = useTraining(id);
 
-  if (status !== 'ready') return <JournalState />;
+  if (!hydrated) return <JournalState />;
 
   if (!training) return (
     <View style={{ padding: 24, backgroundColor: theme.background, flex: 1 }}>

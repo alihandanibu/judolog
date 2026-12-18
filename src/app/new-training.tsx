@@ -16,7 +16,7 @@ const emptyValues: TrainingFormValues = {
 };
 
 export default function NewTrainingRoute() {
-  const status = useTrainingsStore((s) => s.status);
+  const hydrated = useTrainingsStore((s) => s.hydrated);
   const addTraining = useTrainingsStore(
     (state) => state.addTraining
   );
@@ -26,7 +26,7 @@ export default function NewTrainingRoute() {
       ? router.back()
       : router.replace('/');
 
-  if (status !== 'ready') return <JournalState />;
+  if (!hydrated) return <JournalState />;
 
   return (
     <>

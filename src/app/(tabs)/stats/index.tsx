@@ -11,11 +11,11 @@ export default function StatsRoute() {
   const theme = useTheme();
   const { durationUnit, setDurationUnit } = useSettings();
   const formatDuration = useDurationFormat();
-  const { trainings, status } = useTrainingsStore(
-    useShallow((s) => ({ trainings: s.trainings, status: s.status })),
+  const { trainings, hydrated } = useTrainingsStore(
+    useShallow((s) => ({ trainings: s.trainings, hydrated: s.hydrated })),
   );
 
-  if (status !== 'ready') return <JournalState />;
+  if (!hydrated) return <JournalState />;
 
   const totalMinutes = trainings.reduce((total, training) => total + training.durationMinutes, 0);
   const longest = trainings.reduce<(typeof trainings)[number] | undefined>(
