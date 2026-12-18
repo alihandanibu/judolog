@@ -1,4 +1,5 @@
 import { Link } from 'expo-router';
+import ConditioningWeather from '@/components/ConditioningWeather';
 import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import EmptyState from '@/components/EmptyState';
 import JournalState from '@/components/JournalState';
@@ -49,6 +50,7 @@ export default function StatsRoute() {
         <Switch accessibilityLabel="Display duration in hours" value={durationUnit === 'hours'}
           onValueChange={(enabled) => setDurationUnit(enabled ? 'hours' : 'minutes')} />
       </View>
+      <ConditioningWeather />
       <View style={styles.metrics}>
         {metrics.map(({ label, value }) => (
           <View key={label} style={[styles.metric, { backgroundColor: theme.card, borderColor: theme.border }]}>

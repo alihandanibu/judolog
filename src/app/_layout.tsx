@@ -15,14 +15,18 @@
  * Parenthesized route groups do not add public URL segments.
  */
 import { Stack } from 'expo-router';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SettingsProvider } from '@/context/settings-context';
 import { useHeaderOptions } from '@/hooks/use-header-options';
+
+const queryClient = new QueryClient();
 
 export const unstable_settings = { anchor: '(tabs)' };
 
 export default function RootLayout() {
   const options = useHeaderOptions();
   return (
+    <QueryClientProvider client={queryClient}>
     <SettingsProvider>
       <Stack screenOptions={options}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
@@ -35,6 +39,7 @@ export default function RootLayout() {
         }} />
       </Stack>
     </SettingsProvider>
+    </QueryClientProvider>
 
   );
 }

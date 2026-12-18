@@ -165,3 +165,7 @@ The fake-server failure injection above is no longer applicable after Lab 11.
 - On a phone in Expo Go: add, edit, delete, fully close the app, reopen, verify all three changes and Stats.
 - About: cancel reset, confirm reset, then restart and verify sample sessions.
 - Browser storage and phone storage are separate. Native restart results require manual evidence.
+
+## Lab 11 Optional 1: public API
+
+Stats shows outdoor-conditioning weather for fixed Sarajevo coordinates, using Open-Meteo with TanStack Query. Pending, error and retry are handled independently from the saved training journal. Requires internet. Manual check: online result, offline/error and Try again.
